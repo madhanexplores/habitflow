@@ -9,6 +9,7 @@ import { DailyReviewCard } from '../components/dashboard/DailyReviewCard';
 import { DateNavigator } from '../components/habits/DateNavigator';
 import { HabitCard } from '../components/habits/HabitCard';
 import { HabitFormModal } from '../components/habits/HabitFormModal';
+import { TaskFormModal } from '../components/tasks/TaskFormModal';
 import { DailyReviewTemplateModal } from '../components/notes/DailyReviewTemplateModal';
 import { TodayTasksCard } from '../components/dashboard/TodayTasksCard';
 import { Habit } from '../types';
@@ -35,6 +36,7 @@ export const DashboardPage: React.FC = () => {
   } = useHabits();
 
   const [isNewHabitModalOpen, setIsNewHabitModalOpen] = useState(false);
+  const [isNewTaskModalOpen, setIsNewTaskModalOpen] = useState(false);
   const [editingHabit, setEditingHabit] = useState<Habit | null>(null);
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false);
 
@@ -54,6 +56,7 @@ export const DashboardPage: React.FC = () => {
       {/* Hero Command Center Header */}
       <CommandCenterHero
         onOpenNewHabit={() => setIsNewHabitModalOpen(true)}
+        onOpenNewTask={() => setIsNewTaskModalOpen(true)}
         onOpenDailyReview={() => setIsReviewModalOpen(true)}
         weeklyConsistencyRate={weeklyAnalytics.averageRate}
       />
@@ -184,6 +187,12 @@ export const DashboardPage: React.FC = () => {
         onSave={async (data) => {
           await addNote(data);
         }}
+      />
+
+      {/* Task Creation Modal */}
+      <TaskFormModal
+        isOpen={isNewTaskModalOpen}
+        onClose={() => setIsNewTaskModalOpen(false)}
       />
     </div>
   );

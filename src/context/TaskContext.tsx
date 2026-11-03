@@ -24,6 +24,7 @@ interface TaskStats {
   completed: number;
   pending: number;
   dueToday: number;
+  overdue: number;
   urgentOrHigh: number;
   completionRate: number;
 }
@@ -137,6 +138,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const total = tasks.length;
     let completed = 0;
     let dueToday = 0;
+    let overdue = 0;
     let urgentOrHigh = 0;
 
     tasks.forEach((t) => {
@@ -144,6 +146,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
         completed++;
       } else {
         if (t.dueDate === todayKey) dueToday++;
+        else if (t.dueDate && t.dueDate < todayKey) overdue++;
         if (t.priority === 'urgent' || t.priority === 'high') urgentOrHigh++;
       }
     });
@@ -156,6 +159,7 @@ export const TaskProvider: React.FC<{ children: React.ReactNode }> = ({ children
       completed,
       pending,
       dueToday,
+      overdue,
       urgentOrHigh,
       completionRate,
     };
