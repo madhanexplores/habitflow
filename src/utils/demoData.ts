@@ -340,3 +340,183 @@ export function getInitialDemoTasks(): import('../types').Task[] {
   ];
 }
 
+export function getInitialDemoIdeas(): import('../types').Idea[] {
+  const now = new Date();
+  const todayISO = now.toISOString();
+  const yesterdayISO = subDays(now, 1).toISOString();
+  const threeDaysAgoISO = subDays(now, 3).toISOString();
+  const fiveDaysAgoISO = subDays(now, 5).toISOString();
+  const eightDaysAgoISO = subDays(now, 8).toISOString();
+
+  return [
+    {
+      id: 'demo_idea_1',
+      userId: 'demo_commander',
+      title: 'How I Built a Pro Productivity Cockpit in 48 Hours',
+      shortDescription: 'Full breakdown of dark-mode UI architecture, Tailwind CSS design tokens, and real-time Firestore sync.',
+      fullDescription: `### Concept & Hook
+Show the journey of designing an uncompromising command center for personal execution.
+Hook viewer in first 5 seconds with side-by-side comparison of traditional cluttered to-do apps vs a high-contrast dark dashboard.
+
+### Video Outline & Key Beats
+1. **The Problem with "Productivity Slop"**: Why multi-nested menus kill execution speed.
+2. **The 3 Core Pillars**:
+   - Binary Habit Engine (Zero cognitive friction)
+   - Action Radar (Tasks with overdue priority flags)
+   - Ideas Notebook (Capture to production pipeline)
+3. **Tech Stack Walkthrough**:
+   - Vite + React 19 + TypeScript
+   - Tailwind CSS design system with custom HSL tokens
+   - Cloud Firestore zero-gap security rules
+4. **Interactive Demo**: Live walkthrough of the Notebook Reader & Kanban board.
+5. **Key Takeaways & Open Source Resources**.
+
+### Checklist
+- [x] Record initial screen captures of dashboard animations
+- [x] Export telemetry charts in high resolution
+- [ ] Record voiceover in high-pass filter acoustic studio
+- [ ] Edit B-roll with kinetic text overlay
+- [ ] Design thumbnail with #36C5F0 cyan glow`,
+      logoUrl: '',
+      icon: 'video',
+      category: 'YouTube Videos',
+      tags: ['youtube', 'coding', 'productivity', 'system-design'],
+      priority: 'high',
+      status: 'in_progress',
+      createdAt: fiveDaysAgoISO,
+      updatedAt: todayISO,
+      startedAt: threeDaysAgoISO,
+      statusHistory: [
+        { status: 'inbox', timestamp: fiveDaysAgoISO, note: 'Idea sparked after finishing initial command center' },
+        { status: 'to_process', timestamp: fourDaysAgoISO(fiveDaysAgoISO), note: 'Structured full video script & outline' },
+        { status: 'in_progress', timestamp: threeDaysAgoISO, note: 'Began recording screen b-roll' },
+      ],
+    },
+    {
+      id: 'demo_idea_2',
+      userId: 'demo_commander',
+      title: '3 CSS Tricks for Instant Futuristic UI (60s Reel)',
+      shortDescription: 'Fast-paced Instagram reel showcasing glassmorphism, radial gradient borders, and monospace font pairing.',
+      fullDescription: `### Script (Under 60 Seconds)
+**Hook**: "Stop making your web apps look like a 2018 template. Here are 3 CSS tricks to instantly give your dashboard a command-center aesthetic."
+
+### The 3 Secrets
+1. **Dual-Layer Glassmorphism**:
+   \`\`\`css
+   background: linear-gradient(135deg, rgba(20,27,43,0.85), rgba(16,21,34,0.95));
+   backdrop-filter: blur(16px);
+   border: 1px solid rgba(124, 92, 252, 0.25);
+   \`\`\`
+2. **Tabular Numerals for Telemetry**:
+   Use \`font-variant-numeric: tabular-nums\` so numbers never jiggle when updating in real time.
+3. **Subtle Neon Glow Rings**:
+   Position an absolute blur element \`blur-3xl\` behind cards to simulate screen hardware ambient backlighting.
+
+### Sound & Caption
+- Trending electronic beat (90 BPM)
+- Caption: "Which of these 3 are you adding to your next project? Drop a comment below!"`,
+      logoUrl: '',
+      icon: 'camera',
+      category: 'Instagram Reels',
+      tags: ['reels', 'css', 'design', 'frontend'],
+      priority: 'urgent',
+      status: 'to_process',
+      createdAt: threeDaysAgoISO,
+      updatedAt: yesterdayISO,
+      statusHistory: [
+        { status: 'inbox', timestamp: threeDaysAgoISO, note: 'Captured quick script idea' },
+        { status: 'to_process', timestamp: yesterdayISO, note: 'Prepared code snippet overlays' },
+      ],
+    },
+    {
+      id: 'demo_idea_3',
+      userId: 'demo_commander',
+      title: 'Micro-SaaS: Automated Weekly Habit & Goal Newsletter',
+      shortDescription: 'Service that digests a user’s weekly habit data and generates a beautiful markdown summary sent to their email every Sunday.',
+      fullDescription: `### Problem
+People track habits during the week but rarely sit down on Sunday night to perform a deep retrospective analysis.
+
+### Solution
+A serverless worker that:
+- Reads weekly completion telemetry from Firestore
+- Calculates streaks, win streaks, and areas for improvement
+- Generates a beautifully formatted aesthetic executive summary email
+- Provides 3 actionable AI prompt recommendations for the next week
+
+### Monetization Model
+- Free tier: Basic text email summary
+- Pro ($5/month): Custom PDF telemetry export, team accountability sharing, webhook alerts to Slack/Discord.`,
+      logoUrl: '',
+      icon: 'briefcase',
+      category: 'Business Ideas',
+      tags: ['saas', 'business', 'automation', 'email'],
+      priority: 'medium',
+      status: 'inbox',
+      createdAt: yesterdayISO,
+      updatedAt: yesterdayISO,
+      statusHistory: [
+        { status: 'inbox', timestamp: yesterdayISO, note: 'Brainstormed during morning run' },
+      ],
+    },
+    {
+      id: 'demo_idea_4',
+      userId: 'demo_commander',
+      title: 'Shorts: Why 90% of Habit Trackers Fail (And What Works)',
+      shortDescription: 'Explain why binary checkboxes beat complex point systems for forming permanent neural habits.',
+      fullDescription: `### Script Breakdown
+- **0-3s**: Visual of a habit app with 47 sliders and complicated point systems being uninstalled.
+- **3-15s**: "The more friction your tracker has, the quicker you abandon it."
+- **15-40s**: "True habit mastery is binary: Did you show up today? Yes or no. Once the identity is locked, you can optimize magnitude."
+- **40-55s**: Show HabitFlow's 1-click execution matrix.
+- **CTA**: Link in bio for full setup.`,
+      logoUrl: '',
+      icon: 'sparkles',
+      category: 'Shorts',
+      tags: ['shorts', 'psychology', 'habits', 'momentum'],
+      priority: 'medium',
+      status: 'completed',
+      createdAt: eightDaysAgoISO,
+      updatedAt: yesterdayISO,
+      startedAt: fiveDaysAgoISO,
+      completedAt: yesterdayISO,
+      statusHistory: [
+        { status: 'inbox', timestamp: eightDaysAgoISO, note: 'Concept captured' },
+        { status: 'to_process', timestamp: sevenDaysAgoISO(eightDaysAgoISO), note: 'Script finalized' },
+        { status: 'in_progress', timestamp: fiveDaysAgoISO, note: 'Filmed and captioned' },
+        { status: 'completed', timestamp: yesterdayISO, note: 'Published to YouTube Shorts and Instagram Reels' },
+      ],
+    },
+    {
+      id: 'demo_idea_5',
+      userId: 'demo_commander',
+      title: 'Local First SQLite + Firestore Hybrid Storage Architecture',
+      shortDescription: 'Technical paper and prototype on zero-latency offline writes syncing with cloud Firestore via conflict-free timestamps.',
+      fullDescription: `### Architecture Exploration
+Investigate combining browser-local IndexedDB with server-authoritative Firestore.
+Key requirement: Zero perceived latency on button press. Writes must mutate UI state optimistically, write to local cache, and sync upstream in the background with automatic retry queues.`,
+      logoUrl: '',
+      icon: 'code',
+      category: 'Tech Content',
+      tags: ['architecture', 'firestore', 'offline-first', 'typescript'],
+      priority: 'low',
+      status: 'archived',
+      createdAt: eightDaysAgoISO,
+      updatedAt: threeDaysAgoISO,
+      archivedAt: threeDaysAgoISO,
+      statusHistory: [
+        { status: 'inbox', timestamp: eightDaysAgoISO, note: 'Captured note' },
+        { status: 'archived', timestamp: threeDaysAgoISO, note: 'Deferred until Q1 architecture sprint' },
+      ],
+    },
+  ];
+}
+
+function fourDaysAgoISO(fromISO: string): string {
+  return new Date(new Date(fromISO).getTime() + 86400000).toISOString();
+}
+
+function sevenDaysAgoISO(fromISO: string): string {
+  return new Date(new Date(fromISO).getTime() + 86400000).toISOString();
+}
+
+

@@ -19,7 +19,9 @@ import { CalendarPage } from './pages/CalendarPage';
 import { AnalyticsPage } from './pages/AnalyticsPage';
 import { NotesPage } from './pages/NotesPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { IdeasPage } from './pages/IdeasPage';
 import { TaskProvider } from './context/TaskContext';
+import { IdeaProvider } from './context/IdeaContext';
 
 const AppContent: React.FC = () => {
   const { currentUser, userProfile, loading } = useAuth();
@@ -62,23 +64,26 @@ const AppContent: React.FC = () => {
   return (
     <HabitProvider>
       <TaskProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route path="/" element={<AppLayout />}>
-              <Route index element={<DashboardPage />} />
-              <Route path="habits" element={<HabitsPage />} />
-              <Route path="tasks" element={<TasksPage />} />
-              <Route path="calendar" element={<CalendarPage />} />
-              <Route path="analytics" element={<AnalyticsPage />} />
-              <Route path="notes" element={<NotesPage />} />
-              <Route path="settings" element={<SettingsPage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
-        </BrowserRouter>
+        <IdeaProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<AppLayout />}>
+                <Route index element={<DashboardPage />} />
+                <Route path="habits" element={<HabitsPage />} />
+                <Route path="ideas" element={<IdeasPage />} />
+                <Route path="tasks" element={<TasksPage />} />
+                <Route path="calendar" element={<CalendarPage />} />
+                <Route path="analytics" element={<AnalyticsPage />} />
+                <Route path="notes" element={<NotesPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Route>
+            </Routes>
+          </BrowserRouter>
 
-        {/* Onboarding Dialog */}
-        <OnboardingModal isOpen={!!showOnboarding} />
+          {/* Onboarding Dialog */}
+          <OnboardingModal isOpen={!!showOnboarding} />
+        </IdeaProvider>
       </TaskProvider>
     </HabitProvider>
   );

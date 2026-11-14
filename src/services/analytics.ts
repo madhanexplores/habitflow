@@ -38,7 +38,7 @@ export interface HabitPerformance {
 }
 
 export interface AnalyticsSummary {
-  rangeDays: 7 | 30 | 90;
+  rangeDays: number;
   trendData: DayTrendPoint[];
   averageRate: number;
   previousPeriodRate: number;
@@ -54,7 +54,7 @@ export interface AnalyticsSummary {
 export function computeAnalytics(
   habits: Habit[],
   completions: HabitCompletion[],
-  rangeDays: 7 | 30 | 90,
+  rangeDays: number = 30,
   referenceDate: Date = new Date()
 ): AnalyticsSummary {
   const today = startOfDay(referenceDate);

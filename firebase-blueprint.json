@@ -122,6 +122,31 @@
         "updatedAt": { "type": "string", "maxLength": 64 }
       },
       "required": ["id", "userId", "title", "priority", "completed"]
+    },
+    "Idea": {
+      "title": "Idea",
+      "description": "Digital notebook idea record for content, projects, business, and video concepts",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "shortDescription": { "type": "string", "maxLength": 1000 },
+        "fullDescription": { "type": "string", "maxLength": 100000 },
+        "category": { "type": "string", "maxLength": 64 },
+        "tags": { "type": "array" },
+        "priority": { "type": "string", "enum": ["low", "medium", "high", "urgent"] },
+        "status": { "type": "string", "enum": ["inbox", "to_process", "in_progress", "completed", "archived"] },
+        "previousStatus": { "type": "string", "maxLength": 32 },
+        "icon": { "type": "string", "maxLength": 64 },
+        "logoUrl": { "type": "string", "maxLength": 200000 },
+        "createdAt": { "type": "string", "maxLength": 64 },
+        "updatedAt": { "type": "string", "maxLength": 64 },
+        "startedAt": { "type": "string", "maxLength": 64 },
+        "completedAt": { "type": "string", "maxLength": 64 },
+        "statusHistory": { "type": "array" }
+      },
+      "required": ["id", "userId", "title", "category", "priority", "status"]
     }
   },
   "firestore": {
@@ -144,6 +169,10 @@
     "/users/{userId}/notes/{noteId}": {
       "schema": { "$ref": "Note" },
       "description": "Subcollection of daily journal entries and reflections"
+    },
+    "/users/{userId}/ideas/{ideaId}": {
+      "schema": { "$ref": "Idea" },
+      "description": "Subcollection of ideas, video concepts, and notebook entries owned by this user"
     },
     "/users/{userId}/settings/{settingId}": {
       "schema": { "$ref": "UserSettings" },

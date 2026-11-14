@@ -13,12 +13,15 @@ const resolvedConfig = {
   messagingSenderId: (import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID as string) || firebaseConfig.messagingSenderId,
 };
 
+import { getStorage } from 'firebase/storage';
+
 // Initialize Firebase App
 const app = getApps().length === 0 ? initializeApp(resolvedConfig) : getApp();
 
 // CRITICAL: Initialize Firestore with custom firestoreDatabaseId from config
 export const db = getFirestore(app, resolvedConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
+export const storage = getStorage(app);
 export const googleProvider = new GoogleAuthProvider();
 
 // Operation Types for error diagnosis

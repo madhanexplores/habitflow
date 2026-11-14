@@ -14,6 +14,7 @@ import {
   ChevronLeft,
   ChevronRight,
   ListTodo,
+  Lightbulb,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useHabits } from '../../context/HabitContext';
@@ -36,6 +37,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const navItems = [
     { to: '/', label: 'Command Center', icon: LayoutDashboard },
     { to: '/habits', label: 'Habit Matrix', icon: CheckCircle2 },
+    { to: '/ideas', label: 'Ideas Notebook', icon: Lightbulb },
     { to: '/tasks', label: 'Task Matrix', icon: ListTodo },
     { to: '/calendar', label: 'Calendar & Streaks', icon: CalendarDays },
     { to: '/analytics', label: 'Telemetry & Progress', icon: BarChart3 },

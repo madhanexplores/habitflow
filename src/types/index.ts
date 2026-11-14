@@ -140,3 +140,46 @@ export interface Task {
   createdAt: string;
   updatedAt: string;
 }
+
+export type IdeaStatus = 'inbox' | 'to_process' | 'in_progress' | 'completed' | 'archived';
+
+export type IdeaCategory =
+  | 'YouTube Videos'
+  | 'Instagram Reels'
+  | 'Shorts'
+  | 'Entertainment'
+  | 'Tech Content'
+  | 'Business Ideas'
+  | 'Freelance Ideas'
+  | 'Projects'
+  | 'Personal Ideas'
+  | 'Other';
+
+export type IdeaPriority = 'low' | 'medium' | 'high' | 'urgent';
+
+export interface StatusHistoryEntry {
+  status: IdeaStatus;
+  timestamp: string; // ISO string
+  note?: string;
+}
+
+export interface Idea {
+  id: string;
+  userId: string;
+  title: string;
+  shortDescription: string;
+  fullDescription: string;
+  logoUrl?: string;
+  icon: string;
+  category: IdeaCategory;
+  tags: string[];
+  priority: IdeaPriority;
+  status: IdeaStatus;
+  createdAt: string; // ISO string
+  updatedAt: string; // ISO string
+  startedAt?: string; // ISO string when moved to in_progress
+  completedAt?: string; // ISO string when completed
+  archivedAt?: string; // ISO string when archived
+  statusHistory: StatusHistoryEntry[];
+}
+
