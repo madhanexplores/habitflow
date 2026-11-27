@@ -26,7 +26,7 @@ export const AppLayout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)] flex">
+    <div className="min-h-screen bg-[var(--bg-main)] text-[var(--text-primary)] flex overflow-x-clip">
       {/* Desktop & Tablet Sidebar */}
       <Sidebar
         collapsed={sidebarCollapsed}
@@ -36,7 +36,7 @@ export const AppLayout: React.FC = () => {
 
       {/* Main App Canvas */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
-        <TopNavbar />
+        <TopNavbar onOpenNewHabit={() => setIsHabitModalOpen(true)} />
 
         {/* In-App Reminder Alert Toast */}
         {activeNotification && (
@@ -80,7 +80,7 @@ export const AppLayout: React.FC = () => {
         )}
 
         {/* Content Viewport */}
-        <main className="flex-1 pb-24 md:pb-12 px-4 md:px-8 py-6 max-w-7xl w-full mx-auto">
+        <main className="flex-1 pb-24 md:pb-12 px-3 sm:px-4 md:px-8 py-4 sm:py-6 max-w-7xl w-full mx-auto">
           <Outlet />
         </main>
 

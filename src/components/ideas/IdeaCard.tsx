@@ -128,7 +128,9 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({
 
   return (
     <div
-      className={`relative rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] p-5 flex flex-col justify-between transition-colors duration-200 group ${statusInfo.border}`}
+      className={`relative rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] p-4 sm:p-5 flex flex-col justify-between transition-colors duration-200 group ${
+        menuOpen ? 'z-30' : 'z-0'
+      } ${statusInfo.border}`}
     >
       <div>
         {/* Clean Header: Icon + Quiet Metadata + Menu */}
@@ -150,9 +152,14 @@ export const IdeaCard: React.FC<IdeaCardProps> = ({
           {/* Quick Actions Menu */}
           <div className="relative shrink-0">
             <button
-              onClick={() => setMenuOpen((prev) => !prev)}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMenuOpen((prev) => !prev);
+              }}
+              className="min-h-[36px] min-w-[36px] flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition"
               title="More options"
+              aria-label="More options"
             >
               <MoreVertical className="w-4 h-4" />
             </button>

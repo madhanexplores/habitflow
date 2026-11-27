@@ -6,6 +6,9 @@ import {
   format,
   isWithinInterval,
   parseISO,
+  isValid,
+  startOfDay,
+  endOfDay,
 } from 'date-fns';
 import {
   CheckCircle2,
@@ -91,9 +94,13 @@ export const CompletedIdeasWeeklyReport: React.FC<CompletedIdeasWeeklyReportProp
         periodLabel: `Last Week (${format(start, 'MMM d')} - ${format(end, 'MMM d, yyyy')})`,
       };
     } else {
-      const start = new Date(customStart);
-      const end = new Date(customEnd + 'T23:59:59');
-      const diffMs = end.getTime() - start.getTime();
+      const parsedStart = parseISO(customStart);
+      const parsedEnd = parseISO(customEnd);
+      const rawStart = isValid(parsedStart) ? startOfDay(parsedStart) : startOfDay(subWeeks(now, 2));
+      const rawEnd = isValid(parsedEnd) ? endOfDay(parsedEnd) : endOfDay(now);
+      const start = rawStart <= rawEnd ? rawStart : startOfDay(rawEnd);
+      const end = rawStart <= rawEnd ? rawEnd : endOfDay(rawStart);
+      const diffMs = Math.max(86400000, end.getTime() - start.getTime());
       const prevStart = new Date(start.getTime() - diffMs);
       const prevEnd = new Date(start.getTime() - 1);
       return {
@@ -145,7 +152,9 @@ export const CompletedIdeasWeeklyReport: React.FC<CompletedIdeasWeeklyReportProp
 
     completedInPeriod.forEach((idea) => {
       if (!idea.completedAt) return;
-      const day = format(parseISO(idea.completedAt), 'EEE');
+      const parsed = parseISO(idea.completedAt);
+      if (!isValid(parsed)) return;
+      const day = format(parsed, 'EEE');
       if (counts[day] !== undefined) {
         counts[day]++;
       }
@@ -537,7 +546,7 @@ export const CompletedIdeasWeeklyReport: React.FC<CompletedIdeasWeeklyReportProp
                         <span className="text-[#36C5F0] font-medium">{idea.category}</span>
                         <span aria-hidden="true">·</span>
                         <span className="text-emerald-400 font-mono tabular-nums">
-                          Finished {idea.completedAt ? format(parseISO(idea.completedAt), 'MMM d') : ''}
+                          Finished {idea.completedAt && isValid(parseISO(idea.completedAt)) ? format(parseISO(idea.completedAt), 'MMM d') : ''}
                         </span>
                       </div>
 

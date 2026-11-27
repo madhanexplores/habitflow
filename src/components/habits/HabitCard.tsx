@@ -114,18 +114,20 @@ export const HabitCard: React.FC<HabitCardProps> = ({
 
   return (
     <div
-      className={`relative rounded-2xl bg-[var(--bg-card)] border transition-all duration-200 overflow-hidden ${
+      className={`relative rounded-2xl bg-[var(--bg-card)] border transition-all duration-200 ${
+        menuOpen ? 'z-30' : 'z-0'
+      } ${
         isCompleted
           ? 'border-[#35D49A]/40 bg-gradient-to-r from-[var(--bg-card)] to-[#35D49A]/5 shadow-sm shadow-[#35D49A]/10'
           : 'border-[var(--border-subtle)] hover:border-[#7C5CFC]/30'
       } ${habit.isPaused ? 'opacity-60' : ''}`}
     >
-      <div className="p-4 sm:p-5 flex items-center justify-between gap-4">
+      <div className="p-3.5 sm:p-5 flex items-center justify-between gap-2.5 sm:gap-4">
         {/* Left: Icon + Title & Clean Subtitle */}
-        <div className="flex items-center gap-3.5 min-w-0 flex-1">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
           {/* Distinct Custom Icon */}
           <div
-            className="w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 shadow-md transition-transform"
+            className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center shrink-0 shadow-md transition-transform"
             style={{
               backgroundColor: isCompleted ? '#35D49A20' : `${habit.color}20`,
               borderColor: isCompleted ? '#35D49A60' : `${habit.color}40`,
@@ -133,13 +135,13 @@ export const HabitCard: React.FC<HabitCardProps> = ({
               color: isCompleted ? '#35D49A' : habit.color,
             }}
           >
-            <IconComponent className="w-6 h-6" />
+            <IconComponent className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
 
           {/* Name & Metadata */}
           <div className="min-w-0 flex-1">
             <h4
-              className={`text-base font-bold tracking-tight truncate transition-colors ${
+              className={`text-sm sm:text-base font-bold tracking-tight truncate transition-colors ${
                 isCompleted
                   ? 'text-[var(--text-primary)] line-through decoration-[#35D49A]/60 opacity-80'
                   : 'text-[var(--text-primary)]'
@@ -148,14 +150,14 @@ export const HabitCard: React.FC<HabitCardProps> = ({
               {habit.title}
             </h4>
 
-            <div className="flex items-center gap-2 text-xs text-[var(--text-secondary)] mt-1 truncate">
-              <span className="font-medium">{habit.category}</span>
+            <div className="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 text-[11px] sm:text-xs text-[var(--text-secondary)] mt-0.5">
+              <span className="font-medium truncate max-w-[110px] sm:max-w-none">{habit.category}</span>
               <span aria-hidden="true" className="text-slate-600">·</span>
-              <span>{scheduleText}</span>
+              <span className="truncate max-w-[100px] sm:max-w-none">{scheduleText}</span>
               {habit.reminderEnabled && habit.reminderTime && (
                 <>
                   <span aria-hidden="true" className="text-slate-600">·</span>
-                  <span className="flex items-center gap-1 font-mono text-[11px] text-[#FFB454]">
+                  <span className="flex items-center gap-1 font-mono text-[10px] sm:text-[11px] text-[#FFB454]">
                     <Clock className="w-3 h-3" />
                     {habit.reminderTime}
                   </span>
@@ -172,14 +174,14 @@ export const HabitCard: React.FC<HabitCardProps> = ({
         </div>
 
         {/* Right: Streak & Clean Complete Button */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* Streak Counter */}
           <div
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)]"
+            className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)]"
             title={`Current Streak: ${stats.currentStreak} days (Best: ${stats.longestStreak} days)`}
           >
-            <Flame className="w-4 h-4 text-[#FFB454]" />
-            <span className="text-xs font-mono-num font-bold text-[#FFB454]">
+            <Flame className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#FFB454]" />
+            <span className="text-[11px] sm:text-xs font-mono-num font-bold text-[#FFB454]">
               {stats.currentStreak}d
             </span>
           </div>
@@ -188,7 +190,7 @@ export const HabitCard: React.FC<HabitCardProps> = ({
           <button
             type="button"
             onClick={() => onToggle(habit)}
-            className={`min-h-[44px] min-w-[44px] px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-95 shadow-md ${
+            className={`min-h-[40px] sm:min-h-[44px] min-w-[40px] sm:min-w-[44px] px-2.5 sm:px-4 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition active:scale-95 shadow-md ${
               isCompleted
                 ? 'bg-[#35D49A] text-[#080B12] shadow-[#35D49A]/20 hover:brightness-105'
                 : 'bg-[var(--bg-secondary)] text-[var(--text-primary)] hover:border-[#35D49A]/50 border border-[var(--border-subtle)] hover:text-[#35D49A]'
@@ -212,9 +214,14 @@ export const HabitCard: React.FC<HabitCardProps> = ({
           {/* Overflow Menu */}
           <div className="relative">
             <button
-              onClick={() => setMenuOpen(!menuOpen)}
-              className="min-h-[44px] min-w-[36px] flex items-center justify-center p-1.5 rounded-xl text-[var(--text-secondary)] hover:text-white hover:bg-slate-800/40 transition"
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setMenuOpen((prev) => !prev);
+              }}
+              className="min-h-[40px] sm:min-h-[44px] min-w-[34px] sm:min-w-[36px] flex items-center justify-center p-1.5 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-slate-800/40 transition"
               aria-label="Habit options"
+              aria-expanded={menuOpen}
             >
               <MoreVertical className="w-4 h-4" />
             </button>
@@ -223,26 +230,33 @@ export const HabitCard: React.FC<HabitCardProps> = ({
               <>
                 <div
                   className="fixed inset-0 z-40"
-                  onClick={() => setMenuOpen(false)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setMenuOpen(false);
+                  }}
                 />
-                <div className="absolute right-0 top-10 z-50 w-44 rounded-xl bg-[#141B2B] border border-slate-700 shadow-2xl py-1 text-xs">
+                <div className="absolute right-0 top-11 z-50 w-48 rounded-xl bg-[#141B2B] border border-slate-700 shadow-2xl py-1 text-xs">
                   <button
-                    onClick={() => {
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
                       setMenuOpen(false);
                       onEdit(habit);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800/60 transition"
+                    className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800/60 transition"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                     <span>Edit Habit</span>
                   </button>
 
                   <button
-                    onClick={() => {
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
                       setMenuOpen(false);
                       onPause(habit.id, habit.isPaused);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800/60 transition"
+                    className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800/60 transition"
                   >
                     {habit.isPaused ? (
                       <>
@@ -258,11 +272,13 @@ export const HabitCard: React.FC<HabitCardProps> = ({
                   </button>
 
                   <button
-                    onClick={() => {
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
                       setMenuOpen(false);
                       onArchive(habit.id, habit.isArchived);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800/60 transition"
+                    className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2.5 text-left text-slate-300 hover:text-white hover:bg-slate-800/60 transition"
                   >
                     <Archive className="w-3.5 h-3.5" />
                     <span>{habit.isArchived ? 'Unarchive' : 'Archive Habit'}</span>
@@ -271,11 +287,13 @@ export const HabitCard: React.FC<HabitCardProps> = ({
                   <div className="my-1 border-t border-slate-800" />
 
                   <button
-                    onClick={() => {
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
                       setMenuOpen(false);
                       setShowDeleteConfirm(true);
                     }}
-                    className="w-full flex items-center gap-2 px-3 py-2.5 text-left text-rose-400 hover:bg-rose-500/10 transition"
+                    className="w-full min-h-[40px] flex items-center gap-2.5 px-3 py-2.5 text-left text-rose-400 hover:bg-rose-500/10 transition font-medium"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Delete Habit</span>

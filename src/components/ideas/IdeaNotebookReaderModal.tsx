@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Edit2,
@@ -63,7 +64,7 @@ export const IdeaNotebookReaderModal: React.FC<IdeaNotebookReaderModalProps> = (
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, idea, ideas]);
 
-  if (!isOpen || !idea) return null;
+  if (!isOpen || !idea || typeof document === 'undefined') return null;
 
   const currentIndex = ideas.findIndex((i) => i.id === idea.id);
   const hasPrev = currentIndex > 0;
@@ -196,11 +197,11 @@ export const IdeaNotebookReaderModal: React.FC<IdeaNotebookReaderModalProps> = (
     });
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
       <div className="relative w-full max-w-3xl h-full sm:h-[90vh] sm:rounded-2xl bg-[#0F1424] border border-[var(--border-subtle)] shadow-2xl flex flex-col text-[#F5F7FF] overflow-hidden">
         {/* Top Bar */}
-        <div className="px-5 py-3 border-b border-slate-800 flex items-center justify-between gap-3 bg-[#080B12]/80 shrink-0">
+        <div className="px-4 sm:px-5 py-3 border-b border-slate-800 flex items-center justify-between gap-2 sm:gap-3 bg-[#080B12]/80 shrink-0">
           <div className="flex items-center gap-1.5">
             <button
               onClick={() => navigateIdea('prev')}
@@ -254,7 +255,7 @@ export const IdeaNotebookReaderModal: React.FC<IdeaNotebookReaderModalProps> = (
         </div>
 
         {/* Reading Body */}
-        <div className="flex-1 overflow-y-auto px-6 sm:px-10 py-7 space-y-6">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-10 py-5 sm:py-7 space-y-6">
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3 flex-wrap">
               <div className="flex items-center gap-3">
@@ -268,7 +269,7 @@ export const IdeaNotebookReaderModal: React.FC<IdeaNotebookReaderModalProps> = (
                     <span aria-hidden="true">·</span>
                     <span className={priorityInfo.badge}>{priorityInfo.label}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-slate-500 font-mono tabular-nums">
+                  <div className="flex items-center gap-2 text-xs text-slate-500 font-mono tabular-nums flex-wrap">
                     <span>Created {formattedCreated}</span>
                     {formattedCompleted && (
                       <>
@@ -281,12 +282,12 @@ export const IdeaNotebookReaderModal: React.FC<IdeaNotebookReaderModalProps> = (
               </div>
 
               {/* Status Switcher */}
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800">
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-900 border border-slate-800 max-w-full overflow-x-auto">
                 {(['inbox', 'to_process', 'in_progress', 'completed'] as IdeaStatus[]).map((st) => (
                   <button
                     key={st}
                     onClick={() => onChangeStatus(idea.id, st)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-medium whitespace-nowrap shrink-0 transition ${
                       idea.status === st
                         ? 'bg-[#7C5CFC] text-white'
                         : 'text-slate-400 hover:text-white'
@@ -397,6 +398,7 @@ export const IdeaNotebookReaderModal: React.FC<IdeaNotebookReaderModalProps> = (
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

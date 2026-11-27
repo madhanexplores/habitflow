@@ -4,9 +4,10 @@ import {
   setDoc,
   deleteDoc,
   updateDoc,
+  deleteField,
   onSnapshot,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType, sanitizeFirestoreData } from './firebase';
+import { db, handleFirestoreError, logFirestoreError, OperationType, sanitizeFirestoreData } from './firebase';
 import { Idea, IdeaCategory, IdeaPriority, IdeaStatus, StatusHistoryEntry } from '../types';
 
 export function subscribeToIdeas(
@@ -26,13 +27,13 @@ export function subscribeToIdeas(
       });
 
       // Sort by updatedAt descending (newest activity first)
-      ideas.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      ideas.sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
 
       onUpdate(ideas);
     },
     (error) => {
+      logFirestoreError(error, OperationType.GET, collectionPath);
       if (onError) onError(error);
-      handleFirestoreError(error, OperationType.GET, collectionPath);
     }
   );
 
@@ -137,7 +138,7 @@ export async function changeIdeaStatus(
 
   const statusHistory = [...(currentIdea.statusHistory || []), newHistoryEntry];
 
-  const updates: Partial<Idea> = {
+  const updates: Record<string, unknown> = {
     status: newStatus,
     statusHistory,
     updatedAt: now,
@@ -150,15 +151,15 @@ export async function changeIdeaStatus(
   if (newStatus === 'completed') {
     updates.completedAt = now;
   } else if (currentIdea.status === 'completed') {
-    // Reopening completed idea
-    updates.completedAt = '';
+    // Reopening completed idea clears completion timestamp
+    updates.completedAt = deleteField();
   }
 
   if (newStatus === 'archived') {
     updates.archivedAt = now;
   }
 
-  await updateIdea(userId, ideaId, updates);
+  await updateIdea(userId, ideaId, updates as Partial<Idea>);
 }
 
 export async function reopenIdea(

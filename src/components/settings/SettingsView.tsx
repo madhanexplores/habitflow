@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   User,
   Moon,
@@ -39,13 +39,24 @@ export const SettingsView: React.FC = () => {
   );
   const [saving, setSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const [notificationStatus, setNotificationStatus] = useState<string | null>(null);
   const [exporting, setExporting] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showFcmInfo, setShowFcmInfo] = useState(false);
 
+  useEffect(() => {
+    setDisplayName(userSettings?.displayName || userProfile?.displayName || '');
+    setWeekStart(userSettings?.weekStart || 'monday');
+    setSoundEnabled(userSettings?.soundEnabled ?? true);
+    setInAppReminders(userSettings?.inAppReminders ?? true);
+    setPushNotifications(userSettings?.pushNotifications ?? false);
+  }, [userSettings, userProfile]);
+
   const handleSaveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
+    setSaveError(null);
     try {
       await updateSettings({
         displayName: displayName.trim(),
@@ -56,6 +67,8 @@ export const SettingsView: React.FC = () => {
       });
       setSavedSuccess(true);
       setTimeout(() => setSavedSuccess(false), 2000);
+    } catch (err: unknown) {
+      setSaveError(err instanceof Error ? err.message : 'Failed to save preferences');
     } finally {
       setSaving(false);
     }
@@ -153,12 +166,12 @@ export const SettingsView: React.FC = () => {
           </div>
 
           {/* Theme */}
-          <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)]">
             <div className="flex items-center gap-3">
               {theme === 'dark' ? (
-                <Moon className="w-4 h-4 text-[#7C5CFC]" />
+                <Moon className="w-4 h-4 text-[#7C5CFC] shrink-0" />
               ) : (
-                <Sun className="w-4 h-4 text-[#FFB454]" />
+                <Sun className="w-4 h-4 text-[#FFB454] shrink-0" />
               )}
               <div>
                 <span className="text-xs font-medium text-[var(--text-primary)] block">
@@ -173,14 +186,14 @@ export const SettingsView: React.FC = () => {
             <button
               type="button"
               onClick={toggleTheme}
-              className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#7C5CFC]/40 transition"
+              className="min-h-[36px] px-3.5 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)] text-xs font-semibold text-[var(--text-primary)] hover:border-[#7C5CFC]/40 transition self-start sm:self-auto shrink-0"
             >
               {theme === 'dark' ? 'Dark Mode' : 'Light Mode'}
             </button>
           </div>
 
           {/* Week Start */}
-          <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)]">
             <div>
               <span className="text-xs font-medium text-[var(--text-primary)] block">
                 Week Start Day
@@ -190,7 +203,7 @@ export const SettingsView: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-1 p-1 bg-[var(--bg-card)] rounded-lg border border-[var(--border-subtle)]">
+            <div className="grid grid-cols-2 gap-1 p-1 bg-[var(--bg-card)] rounded-lg border border-[var(--border-subtle)] self-start sm:self-auto shrink-0">
               <button
                 type="button"
                 onClick={() => setWeekStart('monday')}
@@ -266,7 +279,7 @@ export const SettingsView: React.FC = () => {
 
           {/* Push Notifications & FCM architecture notice */}
           <div className="p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] space-y-2">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span className="text-xs font-medium text-[var(--text-primary)] block">
                   Background Push Notifications
@@ -279,18 +292,30 @@ export const SettingsView: React.FC = () => {
               <button
                 type="button"
                 onClick={async () => {
-                  if ('Notification' in window) {
+                  try {
+                    if (typeof window === 'undefined' || !('Notification' in window)) {
+                      setNotificationStatus('Browser notifications are not supported on this device.');
+                      return;
+                    }
                     const perm = await Notification.requestPermission();
                     if (perm === 'granted') {
                       setPushNotifications(true);
+                      setNotificationStatus('Browser permission granted. Click Save Settings to persist.');
+                    } else {
+                      setNotificationStatus('Notification permission was denied or dismissed.');
                     }
+                  } catch {
+                    setNotificationStatus('Unable to request notification permission in this context.');
                   }
                 }}
-                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)] text-xs font-medium text-[#36C5F0] hover:border-[#36C5F0]/40 transition"
+                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)] text-xs font-medium text-[#36C5F0] hover:border-[#36C5F0]/40 transition self-start sm:self-auto shrink-0"
               >
                 {pushNotifications ? 'Active' : 'Request Permission'}
               </button>
             </div>
+            {notificationStatus && (
+              <p className="text-[11px] text-[#36C5F0]">{notificationStatus}</p>
+            )}
 
             <button
               type="button"
@@ -316,7 +341,12 @@ export const SettingsView: React.FC = () => {
         </div>
 
         {/* Save Preferences Button */}
-        <div className="flex items-center justify-end gap-3">
+        <div className="flex flex-wrap items-center justify-end gap-3">
+          {saveError && (
+            <span className="text-xs font-medium text-rose-400">
+              {saveError}
+            </span>
+          )}
           {savedSuccess && (
             <span className="text-xs font-medium text-[#35D49A] flex items-center gap-1">
               <Check className="w-4 h-4" /> Preferences Saved
@@ -364,7 +394,7 @@ export const SettingsView: React.FC = () => {
 
         {/* Danger Zone: Account Deletion */}
         <div className="p-4 rounded-xl bg-rose-500/5 border border-rose-500/20 space-y-3">
-          <div className="flex items-start justify-between gap-3">
+          <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div>
               <h4 className="text-xs font-semibold text-rose-400">
                 Permanent Account & Data Wipe
@@ -377,7 +407,7 @@ export const SettingsView: React.FC = () => {
             <button
               type="button"
               onClick={() => setShowDeleteConfirm(true)}
-              className="min-h-[38px] px-4 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-semibold transition shrink-0 flex items-center gap-1.5"
+              className="min-h-[38px] px-4 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white border border-rose-500/40 text-xs font-semibold transition self-start sm:self-auto shrink-0 flex items-center gap-1.5"
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span>Delete Account</span>

@@ -85,10 +85,10 @@ export const HabitsPage: React.FC = () => {
       {/* Filter and Search Bar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)]">
         {/* Status segmented buttons */}
-        <div className="flex items-center gap-1 p-1 bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-subtle)] shrink-0">
+        <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-subtle)] w-full sm:w-auto shrink-0">
           <button
             onClick={() => setStatusTab('active')}
-            className={`min-h-[36px] px-3.5 py-1.5 text-xs font-medium rounded-lg transition ${
+            className={`min-h-[36px] px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition text-center truncate ${
               statusTab === 'active'
                 ? 'bg-[#7C5CFC] text-white shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-white'
@@ -98,7 +98,7 @@ export const HabitsPage: React.FC = () => {
           </button>
           <button
             onClick={() => setStatusTab('paused')}
-            className={`min-h-[36px] px-3.5 py-1.5 text-xs font-medium rounded-lg transition ${
+            className={`min-h-[36px] px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition text-center truncate ${
               statusTab === 'paused'
                 ? 'bg-[#7C5CFC] text-white shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-white'
@@ -108,7 +108,7 @@ export const HabitsPage: React.FC = () => {
           </button>
           <button
             onClick={() => setStatusTab('archived')}
-            className={`min-h-[36px] px-3.5 py-1.5 text-xs font-medium rounded-lg transition ${
+            className={`min-h-[36px] px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition text-center truncate ${
               statusTab === 'archived'
                 ? 'bg-[#7C5CFC] text-white shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-white'
@@ -119,7 +119,7 @@ export const HabitsPage: React.FC = () => {
         </div>
 
         {/* Search */}
-        <div className="relative flex-1 min-w-[200px]">
+        <div className="relative flex-1 min-w-0 w-full">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-secondary)]" />
           <input
             type="text"

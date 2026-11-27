@@ -108,7 +108,7 @@ export const IdeaKanbanBoard: React.FC<IdeaKanbanBoardProps> = ({
 
   return (
     <div className="overflow-x-auto pb-4 pt-1">
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 min-w-[320px] md:min-w-[920px]">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 min-w-0 lg:min-w-[920px]">
         {COLUMNS.map((col) => {
           const colIdeas = ideas.filter((i) => i.status === col.status);
           const ColIcon = col.icon;
@@ -120,7 +120,7 @@ export const IdeaKanbanBoard: React.FC<IdeaKanbanBoardProps> = ({
               onDragOver={(e) => handleDragOver(e, col.status)}
               onDragLeave={handleDragLeave}
               onDrop={(e) => handleDrop(e, col.status)}
-              className={`rounded-2xl bg-[#0C101D] border transition-colors duration-200 flex flex-col min-h-[480px] ${
+              className={`rounded-2xl bg-[#0C101D] border transition-colors duration-200 flex flex-col min-h-[220px] lg:min-h-[480px] ${
                 isDropActive
                   ? `${col.borderAccent} ring-2 ring-[#7C5CFC]/40 ${col.bgTint}`
                   : 'border-[var(--border-subtle)]'

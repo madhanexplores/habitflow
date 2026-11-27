@@ -165,7 +165,7 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
   const taskOffset = taskCircumference - (stats.completionRate / 100) * taskCircumference;
 
   return (
-    <div className="relative rounded-3xl bg-gradient-to-br from-[#101522] via-[#141B2B] to-[#080B12] border border-[var(--border-subtle)] p-5 sm:p-7 overflow-hidden shadow-2xl space-y-6">
+    <div className="relative rounded-3xl bg-gradient-to-br from-[#101522] via-[#141B2B] to-[#080B12] border border-[var(--border-subtle)] p-4 sm:p-7 overflow-hidden shadow-2xl space-y-5 sm:space-y-6">
       {/* Futuristic ambient lighting accents */}
       <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-[#7C5CFC]/15 blur-3xl pointer-events-none" />
       <div className="absolute bottom-0 left-1/3 -ml-20 -mb-20 w-80 h-80 rounded-full bg-[#36C5F0]/10 blur-3xl pointer-events-none" />
@@ -218,25 +218,25 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
       </div>
 
       {/* TELEMETRY DECK: COMPACT GRAPH & GAUGE HUD (4 HIGH-DENSITY CARDS) */}
-      <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
         {/* CARD 1: HABITS PROGRESS WITH RADIAL CIRCULAR GAUGE */}
-        <div className="p-3.5 rounded-2xl bg-[#0B0F1A]/85 backdrop-blur-md border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#7C5CFC]/40 transition group">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#35D49A]" />
-              Habits Engine
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-[#0B0F1A]/85 backdrop-blur-md border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#7C5CFC]/40 transition group min-w-0">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1 truncate">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[#35D49A] shrink-0" />
+              <span className="truncate">Habits Engine</span>
             </span>
-            <span className="text-[10px] font-mono font-bold text-[#35D49A]">
+            <span className="text-[10px] font-mono font-bold text-[#35D49A] shrink-0">
               {dailyProgress.completedCount}/{dailyProgress.totalScheduled}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-3 my-2">
-            <div>
-              <div className="text-2xl sm:text-3xl font-black font-mono-num text-white">
+          <div className="flex items-center justify-between gap-2 my-2">
+            <div className="min-w-0">
+              <div className="text-xl sm:text-3xl font-black font-mono-num text-white">
                 {dailyProgress.percentage}%
               </div>
-              <span className="text-[10px] text-[var(--text-secondary)] block">
+              <span className="text-[10px] text-[var(--text-secondary)] block truncate">
                 {dailyProgress.totalScheduled - dailyProgress.completedCount} routines left
               </span>
             </div>
@@ -280,24 +280,24 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
         </div>
 
         {/* CARD 2: TASKS PROGRESS WITH DUAL DONUT & EXECUTION METRICS */}
-        <div className="p-3.5 rounded-2xl bg-[#0B0F1A]/85 backdrop-blur-md border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#36C5F0]/40 transition group">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1">
-              <ListTodo className="w-3.5 h-3.5 text-[#36C5F0]" />
-              Tasks Velocity
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-[#0B0F1A]/85 backdrop-blur-md border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#36C5F0]/40 transition group min-w-0">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1 truncate">
+              <ListTodo className="w-3.5 h-3.5 text-[#36C5F0] shrink-0" />
+              <span className="truncate">Tasks Velocity</span>
             </span>
-            <span className="text-[10px] font-mono font-bold text-[#36C5F0]">
+            <span className="text-[10px] font-mono font-bold text-[#36C5F0] shrink-0">
               {stats.completed}/{stats.total}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-3 my-2">
-            <div>
-              <div className="text-2xl sm:text-3xl font-black font-mono-num text-white">
+          <div className="flex items-center justify-between gap-2 my-2">
+            <div className="min-w-0">
+              <div className="text-xl sm:text-3xl font-black font-mono-num text-white">
                 {stats.completionRate}%
               </div>
-              <span className="text-[10px] text-[var(--text-secondary)] block">
-                {stats.pending} pending execution
+              <span className="text-[10px] text-[var(--text-secondary)] block truncate">
+                {stats.pending} pending
               </span>
             </div>
 
@@ -340,34 +340,34 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
         </div>
 
         {/* CARD 3: DUE TASKS RADAR WITH TACTICAL HORIZON GRAPH */}
-        <div className="p-3.5 rounded-2xl bg-[#0B0F1A]/85 backdrop-blur-md border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#FFB454]/40 transition group">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1">
-              <Clock className="w-3.5 h-3.5 text-[#FFB454]" />
-              Due Tasks Radar
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-[#0B0F1A]/85 backdrop-blur-md border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#FFB454]/40 transition group min-w-0">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1 truncate">
+              <Clock className="w-3.5 h-3.5 text-[#FFB454] shrink-0" />
+              <span className="truncate">Due Radar</span>
             </span>
             {stats.overdue > 0 && (
-              <span className="px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-400 font-bold text-[9px] animate-pulse">
-                {stats.overdue} OVERDUE
+              <span className="px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-400 font-bold text-[9px] animate-pulse shrink-0">
+                {stats.overdue} LATE
               </span>
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-3 my-2">
-            <div>
-              <div className="flex items-baseline gap-1.5">
-                <span className={`text-2xl sm:text-3xl font-black font-mono-num ${stats.overdue > 0 ? 'text-rose-400' : stats.dueToday > 0 ? 'text-[#FFB454]' : 'text-slate-300'}`}>
+          <div className="flex items-center justify-between gap-2 my-2">
+            <div className="min-w-0">
+              <div className="flex items-baseline gap-1">
+                <span className={`text-xl sm:text-3xl font-black font-mono-num ${stats.overdue > 0 ? 'text-rose-400' : stats.dueToday > 0 ? 'text-[#FFB454]' : 'text-slate-300'}`}>
                   {stats.dueToday}
                 </span>
-                <span className="text-[11px] text-[var(--text-secondary)] font-medium">due today</span>
+                <span className="text-[10px] sm:text-[11px] text-[var(--text-secondary)] font-medium truncate">due</span>
               </div>
-              <span className="text-[10px] text-[var(--text-secondary)] block">
-                {stats.urgentOrHigh} high/urgent priority
+              <span className="text-[10px] text-[var(--text-secondary)] block truncate">
+                {stats.urgentOrHigh} priority
               </span>
             </div>
 
             {/* Tactical Horizon 3-Column Mini Bar Graph */}
-            <div className="flex items-end gap-1.5 h-9 px-2 py-1 bg-slate-900/80 rounded-xl border border-slate-800/80">
+            <div className="flex items-end gap-1 sm:gap-1.5 h-9 px-1.5 sm:px-2 py-1 bg-slate-900/80 rounded-xl border border-slate-800/80 shrink-0">
               {/* Overdue Bar */}
               <div className="flex flex-col items-center gap-0.5">
                 <div
@@ -406,32 +406,32 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
         </div>
 
         {/* CARD 4: MOMENTUM WITH 7-DAY CONSISTENCY SPARKLINE GRAPH */}
-        <div className="p-3.5 rounded-2xl bg-[#0B0F1A]/85 backdrop-blur-md border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#7C5CFC]/40 transition group">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1">
-              <Flame className="w-3.5 h-3.5 text-[#FFB454]" />
-              Streak & Velocity
+        <div className="p-3 sm:p-3.5 rounded-2xl bg-[#0B0F1A]/85 backdrop-blur-md border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#7C5CFC]/40 transition group min-w-0">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1 truncate">
+              <Flame className="w-3.5 h-3.5 text-[#FFB454] shrink-0" />
+              <span className="truncate">Velocity</span>
             </span>
-            <span className="text-[10px] font-mono font-bold text-[#7C5CFC]">
+            <span className="text-[10px] font-mono font-bold text-[#7C5CFC] shrink-0">
               {weeklyConsistencyRate}% 7d
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-2 my-1.5">
-            <div>
+          <div className="flex items-center justify-between gap-1.5 sm:gap-2 my-1.5">
+            <div className="min-w-0">
               <div className="flex items-baseline gap-1">
-                <span className="text-2xl sm:text-3xl font-black font-mono-num text-[#FFB454]">
+                <span className="text-xl sm:text-3xl font-black font-mono-num text-[#FFB454]">
                   {globalStreak.currentStreak}
                 </span>
-                <span className="text-xs text-[var(--text-secondary)]">days</span>
+                <span className="text-[11px] sm:text-xs text-[var(--text-secondary)]">d</span>
               </div>
-              <span className="text-[10px] text-[var(--text-secondary)] block">
-                Personal best: {globalStreak.bestStreak}d
+              <span className="text-[10px] text-[var(--text-secondary)] block truncate">
+                Best: {globalStreak.bestStreak}d
               </span>
             </div>
 
             {/* 7-Day Sparkline Bar Chart */}
-            <div className="flex items-end gap-1 h-9 px-1.5 py-1 bg-slate-900/80 rounded-xl border border-slate-800/80">
+            <div className="flex items-end gap-0.5 sm:gap-1 h-9 px-1.5 py-1 bg-slate-900/80 rounded-xl border border-slate-800/80 shrink-0">
               {last7DaysVelocity.map((day, idx) => (
                 <div key={idx} className="flex flex-col items-center gap-0.5">
                   <div
@@ -562,7 +562,7 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
                 return (
                   <div
                     key={task.id}
-                    className={`snap-start shrink-0 w-[260px] sm:w-[290px] p-3 rounded-2xl border transition-all duration-200 group flex items-start gap-2.5 ${
+                    className={`snap-start shrink-0 w-[240px] sm:w-[290px] p-3 rounded-2xl border transition-all duration-200 group flex items-start gap-2.5 ${
                       isOverdue
                         ? 'bg-rose-950/25 border-rose-500/40 hover:border-rose-400 shadow-lg shadow-rose-950/20'
                         : isDueToday

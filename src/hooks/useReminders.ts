@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Habit } from '../types';
-import { isHabitScheduledOnDate } from '../utils/date';
+import { isHabitScheduledOnDate, formatDateKey } from '../utils/date';
 
 export interface ActiveReminder {
   habitId: string;
@@ -22,7 +22,7 @@ export function useReminders(habits: Habit[], inAppEnabled: boolean = true) {
       const currentHours = String(now.getHours()).padStart(2, '0');
       const currentMinutes = String(now.getMinutes()).padStart(2, '0');
       const currentTimeStr = `${currentHours}:${currentMinutes}`;
-      const todayDateKey = now.toISOString().slice(0, 10);
+      const todayDateKey = formatDateKey(now);
 
       const scheduledWithReminders = habits.filter(
         (h) => !h.isArchived && !h.isPaused && h.reminderEnabled && h.reminderTime && isHabitScheduledOnDate(h, now)

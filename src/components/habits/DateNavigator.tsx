@@ -26,43 +26,48 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
   });
 
   return (
-    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)]">
+    <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)]">
       {/* Date controls */}
-      <div className="flex items-center gap-2">
-        <button
-          onClick={() => onSelectDate(subDays(selectedDate, 1))}
-          className="p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-white hover:border-[#7C5CFC]/40 transition"
-          aria-label="Previous day"
-          title="Previous day"
-        >
-          <ChevronLeft className="w-4 h-4" />
-        </button>
+      <div className="flex items-center justify-between sm:justify-start gap-2 flex-wrap">
+        <div className="flex items-center gap-1.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => onSelectDate(subDays(selectedDate, 1))}
+            className="min-h-[36px] min-w-[36px] flex items-center justify-center p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-white hover:border-[#7C5CFC]/40 transition shrink-0"
+            aria-label="Previous day"
+            title="Previous day"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
 
-        <div className="flex items-center gap-2 px-2 py-1">
-          <CalendarIcon className="w-4 h-4 text-[#36C5F0]" />
-          <div className="flex flex-col">
-            <span className="text-xs font-bold text-[var(--text-primary)]">
-              {format(selectedDate, 'EEEE, MMMM d, yyyy')}
-            </span>
-            <span className="text-[10px] text-[var(--text-secondary)] font-mono">
-              {isToday(selectedDate) ? 'TODAY · ACTIVE SESSION' : 'HISTORICAL INSPECTION'}
-            </span>
+          <div className="flex items-center gap-2 px-1.5 sm:px-2 py-1 min-w-0">
+            <CalendarIcon className="w-4 h-4 text-[#36C5F0] shrink-0 hidden xs:block sm:block" />
+            <div className="flex flex-col min-w-0">
+              <span className="text-xs font-bold text-[var(--text-primary)] truncate">
+                {format(selectedDate, 'EEE, MMM d, yyyy')}
+              </span>
+              <span className="text-[10px] text-[var(--text-secondary)] font-mono truncate">
+                {isToday(selectedDate) ? 'TODAY · ACTIVE SESSION' : 'HISTORICAL INSPECTION'}
+              </span>
+            </div>
           </div>
-        </div>
 
-        <button
-          onClick={() => onSelectDate(addDays(selectedDate, 1))}
-          className="p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-white hover:border-[#7C5CFC]/40 transition"
-          aria-label="Next day"
-          title="Next day"
-        >
-          <ChevronRight className="w-4 h-4" />
-        </button>
+          <button
+            type="button"
+            onClick={() => onSelectDate(addDays(selectedDate, 1))}
+            className="min-h-[36px] min-w-[36px] flex items-center justify-center p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-white hover:border-[#7C5CFC]/40 transition shrink-0"
+            aria-label="Next day"
+            title="Next day"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+        </div>
 
         {!isToday(selectedDate) && (
           <button
+            type="button"
             onClick={() => onSelectDate(new Date())}
-            className="ml-2 px-2.5 py-1 rounded-lg bg-[#7C5CFC]/20 text-[#36C5F0] border border-[#7C5CFC]/40 text-xs font-semibold hover:bg-[#7C5CFC]/30 transition"
+            className="px-2.5 py-1.5 rounded-lg bg-[#7C5CFC]/20 text-[#36C5F0] border border-[#7C5CFC]/40 text-xs font-semibold hover:bg-[#7C5CFC]/30 transition shrink-0"
           >
             Jump to Today
           </button>
@@ -70,15 +75,16 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
       </div>
 
       {/* 7-day pill carousel */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+      <div className="grid grid-cols-7 sm:flex items-center gap-1 sm:gap-1.5">
         {days.map((day) => {
           const selected = isSameDay(day, selectedDate);
           const today = isToday(day);
           return (
             <button
+              type="button"
               key={formatDateKey(day)}
               onClick={() => onSelectDate(day)}
-              className={`min-h-[44px] min-w-[42px] px-2 py-1.5 rounded-xl flex flex-col items-center justify-center transition ${
+              className={`min-h-[44px] sm:min-w-[44px] px-1 sm:px-2 py-1.5 rounded-xl flex flex-col items-center justify-center transition ${
                 selected
                   ? 'bg-gradient-to-b from-[#7C5CFC] to-[#6848F2] text-white shadow-md shadow-[#7C5CFC]/25'
                   : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-white hover:bg-slate-800/40 border border-transparent'

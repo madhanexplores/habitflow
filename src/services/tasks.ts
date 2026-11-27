@@ -7,7 +7,7 @@ import {
   deleteField,
   onSnapshot,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType, sanitizeFirestoreData } from './firebase';
+import { db, handleFirestoreError, logFirestoreError, OperationType, sanitizeFirestoreData } from './firebase';
 import { Task, TaskPriority, Subtask } from '../types';
 
 export function subscribeToTasks(
@@ -44,14 +44,14 @@ export function subscribeToTasks(
           if (dateDiff !== 0) return dateDiff;
         } else if (a.dueDate) return -1;
         else if (b.dueDate) return 1;
-        return b.createdAt.localeCompare(a.createdAt);
+        return (b.createdAt || '').localeCompare(a.createdAt || '');
       });
 
       onUpdate(tasks);
     },
     (error) => {
+      logFirestoreError(error, OperationType.GET, collectionPath);
       if (onError) onError(error);
-      handleFirestoreError(error, OperationType.GET, collectionPath);
     }
   );
 

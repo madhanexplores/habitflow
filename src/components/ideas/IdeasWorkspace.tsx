@@ -69,7 +69,7 @@ export const IdeasWorkspace: React.FC<IdeasWorkspaceProps> = ({
 
         return true;
       })
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+      .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''));
   }, [ideas, searchQuery, selectedCategory, selectedStatus, viewMode]);
 
   const handleOpenNew = (defaultStatus: IdeaStatus = 'inbox') => {
@@ -188,7 +188,7 @@ export const IdeasWorkspace: React.FC<IdeasWorkspaceProps> = ({
       {/* View Switcher & Simple Search/Filters */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* View Tabs */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs font-semibold self-start">
+        <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs font-semibold self-start max-w-full overflow-x-auto">
           <button
             onClick={() => setViewMode('notebook')}
             className={`min-h-[36px] px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap transition ${

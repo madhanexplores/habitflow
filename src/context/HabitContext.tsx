@@ -100,7 +100,7 @@ function playCelebrationSound() {
 }
 
 export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { currentUser, userSettings } = useAuth();
+  const { currentUser, userSettings, isDemoMode } = useAuth();
   const [habits, setHabits] = useState<Habit[]>([]);
   const [completions, setCompletions] = useState<HabitCompletion[]>([]);
   const [notes, setNotes] = useState<Note[]>([]);
@@ -109,6 +109,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [syncing, setSyncing] = useState(false);
 
   const selectedDateKey = useMemo(() => formatDateKey(selectedDate), [selectedDate]);
+  const isDemo = isDemoMode || currentUser?.uid === 'demo_commander';
 
   useEffect(() => {
     if (!currentUser) {
@@ -120,7 +121,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
 
     // Demo Mode handling
-    if (currentUser.uid === 'demo_commander') {
+    if (isDemo) {
       try {
         const savedHabits = localStorage.getItem('habitflow_demo_habits');
         const savedCompletions = localStorage.getItem('habitflow_demo_completions');
@@ -197,7 +198,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       if (unsubCompletions) unsubCompletions();
       if (unsubNotes) unsubNotes();
     };
-  }, [currentUser]);
+  }, [currentUser, isDemo]);
 
   // Daily progress for the currently selected date
   const dailyProgress = useMemo(() => {
@@ -214,7 +215,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!currentUser) return;
     setSyncing(true);
     try {
-      if (currentUser.uid === 'demo_commander') {
+      if (isDemo) {
         const newHabit: Habit = {
           ...habitData,
           id: `demo_h_${Date.now()}`,
@@ -238,7 +239,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!currentUser) return;
     setSyncing(true);
     try {
-      if (currentUser.uid === 'demo_commander') {
+      if (isDemo) {
         const next = habits.map((h) =>
           h.id === habitId ? { ...h, ...updates, updatedAt: new Date().toISOString() } : h
         );
@@ -256,7 +257,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!currentUser) return;
     setSyncing(true);
     try {
-      if (currentUser.uid === 'demo_commander') {
+      if (isDemo) {
         const next = habits.map((h) =>
           h.id === habitId ? { ...h, isArchived: !current, updatedAt: new Date().toISOString() } : h
         );
@@ -274,7 +275,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!currentUser) return;
     setSyncing(true);
     try {
-      if (currentUser.uid === 'demo_commander') {
+      if (isDemo) {
         const next = habits.map((h) =>
           h.id === habitId ? { ...h, isPaused: !current, updatedAt: new Date().toISOString() } : h
         );
@@ -292,7 +293,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!currentUser) return;
     setSyncing(true);
     try {
-      if (currentUser.uid === 'demo_commander') {
+      if (isDemo) {
         const nextHabits = habits.filter((h) => h.id !== habitId);
         const nextCompletions = completions.filter((c) => c.habitId !== habitId);
         setHabits(nextHabits);
@@ -302,6 +303,8 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return;
       }
       await apiDeleteHabit(currentUser.uid, habitId);
+      setHabits((prev) => prev.filter((h) => h.id !== habitId));
+      setCompletions((prev) => prev.filter((c) => c.habitId !== habitId));
     } finally {
       setSyncing(false);
     }
@@ -315,7 +318,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     setSyncing(true);
     try {
-      if (currentUser.uid === 'demo_commander') {
+      if (isDemo) {
         let nextCompletions: HabitCompletion[];
         if (existing?.status === 'completed') {
           nextCompletions = completions.filter(
@@ -384,7 +387,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } finally {
       setSyncing(false);
     }
-  }, [currentUser, completions, selectedDateKey, userSettings]);
+  }, [currentUser, isDemo, completions, selectedDateKey, userSettings]);
 
   const updateMeasurableProgress = useCallback(async (habit: Habit, progressValue: number, dateKey?: string) => {
     if (!currentUser) return;
@@ -395,7 +398,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (progressValue >= target) {
       status = 'completed';
     } else if (progressValue <= 0) {
-      if (currentUser.uid === 'demo_commander') {
+      if (isDemo) {
         const next = completions.filter((c) => !(c.habitId === habit.id && c.dateKey === targetDateKey));
         setCompletions(next);
         localStorage.setItem('habitflow_demo_completions', JSON.stringify(next));
@@ -407,7 +410,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
     setSyncing(true);
     try {
-      if (currentUser.uid === 'demo_commander') {
+      if (isDemo) {
         const newComp: HabitCompletion = {
           id: `demo_${habit.id}_${targetDateKey}`,
           userId: 'demo_commander',
@@ -464,14 +467,14 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } finally {
       setSyncing(false);
     }
-  }, [currentUser, completions, selectedDateKey, userSettings]);
+  }, [currentUser, isDemo, completions, selectedDateKey, userSettings]);
 
   const undoCompletion = useCallback(async (habitId: string, dateKey?: string) => {
     if (!currentUser) return;
     const targetDateKey = dateKey || selectedDateKey;
     setSyncing(true);
     try {
-      if (currentUser.uid === 'demo_commander') {
+      if (isDemo) {
         const next = completions.filter((c) => !(c.habitId === habitId && c.dateKey === targetDateKey));
         setCompletions(next);
         localStorage.setItem('habitflow_demo_completions', JSON.stringify(next));
@@ -481,14 +484,14 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     } finally {
       setSyncing(false);
     }
-  }, [currentUser, completions, selectedDateKey]);
+  }, [currentUser, isDemo, completions, selectedDateKey]);
 
   // Note operations
   const addNote = async (data: { title: string; content: string; category: any; dateKey: string; tags?: string[]; reviewAnswers?: any }) => {
     if (!currentUser) return;
     setSyncing(true);
     try {
-      if (currentUser.uid === 'demo_commander') {
+      if (isDemo) {
         const newNote: Note = {
           ...data,
           id: `demo_note_${Date.now()}`,
@@ -512,7 +515,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!currentUser) return;
     setSyncing(true);
     try {
-      if (currentUser.uid === 'demo_commander') {
+      if (isDemo) {
         const next = notes.map((n) =>
           n.id === noteId ? { ...n, ...updates, updatedAt: new Date().toISOString() } : n
         );
@@ -530,7 +533,7 @@ export const HabitProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     if (!currentUser) return;
     setSyncing(true);
     try {
-      if (currentUser.uid === 'demo_commander') {
+      if (isDemo) {
         const next = notes.filter((n) => n.id !== noteId);
         setNotes(next);
         localStorage.setItem('habitflow_demo_notes', JSON.stringify(next));

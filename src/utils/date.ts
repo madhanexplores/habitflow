@@ -12,7 +12,7 @@ import {
   startOfMonth,
   endOfMonth,
   getDay,
-  differenceInCalendarDays,
+  isValid,
 } from 'date-fns';
 import { Habit, HabitCompletion, StreakStats } from '../types';
 
@@ -35,16 +35,20 @@ export function isHabitScheduledOnDate(habit: Habit, date: Date): boolean {
   if (habit.isArchived || habit.isPaused) return false;
 
   const dateDay = startOfDay(date);
-  const startDay = startOfDay(parseISO(habit.startDate));
+  const parsedStart = habit.startDate ? parseISO(habit.startDate) : dateDay;
+  const startDay = isValid(parsedStart) ? startOfDay(parsedStart) : dateDay;
 
   if (isBefore(dateDay, startDay)) {
     return false;
   }
 
   if (habit.endDate) {
-    const endDay = startOfDay(parseISO(habit.endDate));
-    if (isAfter(dateDay, endDay)) {
-      return false;
+    const parsedEnd = parseISO(habit.endDate);
+    if (isValid(parsedEnd)) {
+      const endDay = startOfDay(parsedEnd);
+      if (isAfter(dateDay, endDay)) {
+        return false;
+      }
     }
   }
 
@@ -84,11 +88,12 @@ export function calculateHabitStreak(
     });
 
   const todayKey = formatDateKey(currentDate);
-  const startDate = parseISO(habit.startDate);
+  const parsedStart = habit.startDate ? parseISO(habit.startDate) : currentDate;
+  const startDate = isValid(parsedStart) ? startOfDay(parsedStart) : startOfDay(currentDate);
   const today = startOfDay(currentDate);
 
   // If habit starts in the future, streaks are 0
-  if (isAfter(startOfDay(startDate), today)) {
+  if (isAfter(startDate, today)) {
     return {
       currentStreak: 0,
       longestStreak: 0,
@@ -254,9 +259,10 @@ export function calculateGlobalStreak(
   // Find earliest habit start date
   let earliestDate = today;
   for (const h of activeHabits) {
+    if (!h.startDate) continue;
     const s = parseISO(h.startDate);
-    if (isBefore(s, earliestDate)) {
-      earliestDate = s;
+    if (isValid(s) && isBefore(startOfDay(s), earliestDate)) {
+      earliestDate = startOfDay(s);
     }
   }
 

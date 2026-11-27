@@ -35,6 +35,7 @@ import {
   format,
   subDays,
   parseISO,
+  isValid,
   isWithinInterval,
   differenceInDays,
   differenceInHours,
@@ -82,14 +83,11 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
     if (rangeMode === '7') return 7;
     if (rangeMode === '30') return 30;
     if (rangeMode === '90') return 90;
-    try {
-      const start = parseISO(customStartDate);
-      const end = parseISO(customEndDate);
-      const diff = Math.abs(differenceInDays(end, start)) + 1;
-      return Math.min(Math.max(diff, 1), 180);
-    } catch {
-      return 30;
-    }
+    const start = parseISO(customStartDate);
+    const end = parseISO(customEndDate);
+    if (!isValid(start) || !isValid(end)) return 30;
+    const diff = Math.abs(differenceInDays(end, start)) + 1;
+    return Math.min(Math.max(diff, 1), 180);
   }, [rangeMode, customStartDate, customEndDate]);
 
   // Compute habit analytics
@@ -99,11 +97,18 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
 
   // Date range interval
   const dateInterval = useMemo(() => {
-    const end = rangeMode === 'custom' ? endOfDay(parseISO(customEndDate)) : endOfDay(new Date());
-    const start =
-      rangeMode === 'custom'
-        ? startOfDay(parseISO(customStartDate))
-        : startOfDay(subDays(end, effectiveDays - 1));
+    const now = new Date();
+    if (rangeMode === 'custom') {
+      const parsedStart = parseISO(customStartDate);
+      const parsedEnd = parseISO(customEndDate);
+      const rawStart = isValid(parsedStart) ? startOfDay(parsedStart) : startOfDay(subDays(now, 14));
+      const rawEnd = isValid(parsedEnd) ? endOfDay(parsedEnd) : endOfDay(now);
+      return rawStart <= rawEnd
+        ? { start: rawStart, end: rawEnd }
+        : { start: startOfDay(rawEnd), end: endOfDay(rawStart) };
+    }
+    const end = endOfDay(now);
+    const start = startOfDay(subDays(end, effectiveDays - 1));
     return { start, end };
   }, [rangeMode, effectiveDays, customStartDate, customEndDate]);
 
@@ -319,7 +324,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
           </div>
 
           {rangeMode === 'custom' && (
-            <div className="flex items-center gap-1.5 p-1 bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-subtle)] text-xs font-mono">
+            <div className="flex flex-wrap items-center gap-1.5 p-1.5 bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-subtle)] text-xs font-mono">
               <input
                 type="date"
                 value={customStartDate}
@@ -431,7 +436,7 @@ export const AnalyticsDashboard: React.FC<AnalyticsDashboardProps> = ({
             </p>
           </div>
 
-          <div className="flex items-center gap-3 text-xs font-mono">
+          <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-full bg-[#36C5F0]" />
               <span className="text-[var(--text-secondary)]">Habits Done</span>

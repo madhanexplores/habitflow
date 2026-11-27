@@ -6,7 +6,7 @@ import {
   updateDoc,
   onSnapshot,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType, sanitizeFirestoreData } from './firebase';
+import { db, handleFirestoreError, logFirestoreError, OperationType, sanitizeFirestoreData } from './firebase';
 import { Note, NoteCategory, DailyReviewAnswers } from '../types';
 
 export function subscribeToNotes(
@@ -25,12 +25,12 @@ export function subscribeToNotes(
         notes.push(docSnap.data() as Note);
       });
       // Sort newest dateKey first, then newest createdAt
-      notes.sort((a, b) => b.dateKey.localeCompare(a.dateKey) || b.createdAt.localeCompare(a.createdAt));
+      notes.sort((a, b) => (b.dateKey || '').localeCompare(a.dateKey || '') || (b.createdAt || '').localeCompare(a.createdAt || ''));
       onUpdate(notes);
     },
     (error) => {
+      logFirestoreError(error, OperationType.GET, collectionPath);
       if (onError) onError(error);
-      handleFirestoreError(error, OperationType.GET, collectionPath);
     }
   );
 

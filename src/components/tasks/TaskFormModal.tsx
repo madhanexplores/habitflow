@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Plus,
@@ -13,6 +14,7 @@ import {
 import { Task, TaskPriority, Subtask } from '../../types';
 import { useTasks } from '../../context/TaskContext';
 import { useHabits } from '../../context/HabitContext';
+import { formatDateKey } from '../../utils/date';
 
 interface TaskFormModalProps {
   isOpen: boolean;
@@ -52,8 +54,10 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
   const [subtasks, setSubtasks] = useState<Subtask[]>([]);
   const [newSubtaskTitle, setNewSubtaskTitle] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
+    setSubmitError(null);
     if (taskToEdit) {
       setTitle(taskToEdit.title);
       setDescription(taskToEdit.description || '');
@@ -69,7 +73,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
       setDescription('');
       setPriority('medium');
       setCategory('Projects');
-      setDueDate(new Date().toISOString().split('T')[0]); // default to today
+      setDueDate(formatDateKey(new Date())); // default to local today
       setDueTime('');
       setLinkedHabitId('');
       setTags([]);
@@ -77,7 +81,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
     }
   }, [taskToEdit, isOpen]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
   const handleAddSubtask = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
@@ -115,6 +119,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
     if (!title.trim() || isSubmitting) return;
 
     setIsSubmitting(true);
+    setSubmitError(null);
     try {
       if (taskToEdit) {
         await editTask(taskToEdit.id, {
@@ -142,14 +147,17 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
         });
       }
       onClose();
+    } catch (err: unknown) {
+      console.error('Task save error:', err);
+      setSubmitError(err instanceof Error ? err.message : 'Failed to save task. Please try again.');
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
-      <div className="relative w-full max-w-lg rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden my-8">
+  return createPortal(
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-sm overflow-y-auto">
+      <div className="relative w-full max-w-lg rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] shadow-2xl overflow-hidden my-auto">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-[var(--border-subtle)] bg-[var(--bg-card)]">
           <div className="flex items-center gap-2.5">
@@ -169,7 +177,12 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[75vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 max-h-[80vh] sm:max-h-[75vh] overflow-y-auto">
+          {submitError && (
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+              {submitError}
+            </div>
+          )}
           {/* Title */}
           <div className="space-y-1.5">
             <label className="text-xs font-mono font-medium text-[var(--text-secondary)] uppercase">
@@ -414,6 +427,7 @@ export const TaskFormModal: React.FC<TaskFormModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };

@@ -9,7 +9,7 @@ import {
   where,
   getDocs,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType, sanitizeFirestoreData } from './firebase';
+import { db, handleFirestoreError, logFirestoreError, OperationType, sanitizeFirestoreData } from './firebase';
 import { Habit } from '../types';
 
 export function subscribeToHabits(
@@ -32,8 +32,8 @@ export function subscribeToHabits(
       onUpdate(habits);
     },
     (error) => {
+      logFirestoreError(error, OperationType.GET, collectionPath);
       if (onError) onError(error);
-      handleFirestoreError(error, OperationType.GET, collectionPath);
     }
   );
 
@@ -89,14 +89,17 @@ export async function deleteHabit(userId: string, habitId: string): Promise<void
   const path = `users/${userId}/habits/${habitId}`;
   try {
     await deleteDoc(doc(db, 'users', userId, 'habits', habitId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
 
-    // Also remove associated completions for this habit
+  // Best-effort cleanup of associated completions so habit deletion is never blocked
+  try {
     const completionsCol = collection(db, 'users', userId, 'completions');
     const q = query(completionsCol, where('habitId', '==', habitId));
     const snaps = await getDocs(q);
-    const deletePromises = snaps.docs.map((d) => deleteDoc(d.ref));
-    await Promise.all(deletePromises);
-  } catch (error) {
-    handleFirestoreError(error, OperationType.DELETE, path);
+    await Promise.allSettled(snaps.docs.map((d) => deleteDoc(d.ref)));
+  } catch (cleanupErr) {
+    logFirestoreError(cleanupErr, OperationType.DELETE, `users/${userId}/completions`);
   }
 }

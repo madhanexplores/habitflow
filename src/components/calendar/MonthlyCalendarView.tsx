@@ -126,26 +126,31 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       </div>
 
       {/* Calendar Controls & Habit Filter Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)]">
-        <div className="flex items-center gap-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 sm:p-4 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)]">
+        <div className="flex items-center justify-between sm:justify-start gap-2 sm:gap-3 flex-wrap">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
+              className="p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-white hover:border-[#7C5CFC]/40 transition"
+              aria-label="Previous Month"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <h2 className="text-sm sm:text-base font-bold text-[var(--text-primary)] font-mono min-w-[120px] sm:min-w-[140px] text-center">
+              {format(currentMonth, 'MMMM yyyy')}
+            </h2>
+            <button
+              type="button"
+              onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
+              className="p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-white hover:border-[#7C5CFC]/40 transition"
+              aria-label="Next Month"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
           <button
-            onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}
-            className="p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-white hover:border-[#7C5CFC]/40 transition"
-            aria-label="Previous Month"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
-          <h2 className="text-base font-bold text-[var(--text-primary)] font-mono min-w-[140px] text-center">
-            {format(currentMonth, 'MMMM yyyy')}
-          </h2>
-          <button
-            onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}
-            className="p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-white hover:border-[#7C5CFC]/40 transition"
-            aria-label="Next Month"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
-          <button
+            type="button"
             onClick={() => setCurrentMonth(new Date())}
             className="text-xs text-[#36C5F0] hover:underline font-mono"
           >
@@ -154,12 +159,12 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
         </div>
 
         {/* Habit Filter Dropdown */}
-        <div className="flex items-center gap-2">
-          <Filter className="w-3.5 h-3.5 text-[var(--text-secondary)]" />
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <Filter className="w-3.5 h-3.5 text-[var(--text-secondary)] shrink-0" />
           <select
             value={filterHabitId}
             onChange={(e) => setFilterHabitId(e.target.value)}
-            className="px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#7C5CFC]"
+            className="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#7C5CFC]"
           >
             <option value="all">All Active Habits ({activeHabits.length})</option>
             {activeHabits.map((h) => (
@@ -174,9 +179,9 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
       {/* Main Calendar Grid and Day Detail Split */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Calendar Grid */}
-        <div className="lg:col-span-2 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] p-5 space-y-3">
+        <div className="lg:col-span-2 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] p-3 sm:p-5 space-y-3">
           {/* Weekday headers */}
-          <div className="grid grid-cols-7 gap-1 text-center font-mono text-xs text-[var(--text-secondary)] font-semibold pb-2 border-b border-[var(--border-subtle)]">
+          <div className="grid grid-cols-7 gap-1 text-center font-mono text-[10px] sm:text-xs text-[var(--text-secondary)] font-semibold pb-2 border-b border-[var(--border-subtle)]">
             <span>MON</span>
             <span>TUE</span>
             <span>WED</span>
@@ -187,7 +192,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
           </div>
 
           {/* Days */}
-          <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+          <div className="grid grid-cols-7 gap-1 sm:gap-2">
             {calendarDays.map((day) => {
               const inMonth = isSameMonth(day, currentMonth);
               const isSelected = isSameDay(day, selectedCalendarDate);
@@ -219,7 +224,7 @@ export const MonthlyCalendarView: React.FC<MonthlyCalendarViewProps> = ({
                 <button
                   key={formatDateKey(day)}
                   onClick={() => setSelectedCalendarDate(day)}
-                  className={`min-h-[58px] sm:min-h-[70px] p-1.5 sm:p-2 rounded-xl flex flex-col justify-between transition relative ${
+                  className={`min-h-[48px] sm:min-h-[70px] p-1 sm:p-2 rounded-lg sm:rounded-xl flex flex-col justify-between transition relative ${
                     inMonth ? '' : 'opacity-30'
                   } ${badgeColor} ${ringColor}`}
                 >

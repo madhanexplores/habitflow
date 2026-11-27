@@ -5,7 +5,7 @@ import {
   deleteDoc,
   onSnapshot,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from './firebase';
+import { db, handleFirestoreError, logFirestoreError, OperationType } from './firebase';
 import { HabitCompletion, CompletionStatus } from '../types';
 
 export function getCompletionDocId(habitId: string, dateKey: string): string {
@@ -30,8 +30,8 @@ export function subscribeToCompletions(
       onUpdate(completions);
     },
     (error) => {
+      logFirestoreError(error, OperationType.GET, collectionPath);
       if (onError) onError(error);
-      handleFirestoreError(error, OperationType.GET, collectionPath);
     }
   );
 

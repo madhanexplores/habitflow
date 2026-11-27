@@ -8,7 +8,7 @@ import {
   deleteDoc,
 } from 'firebase/firestore';
 import { deleteUser } from 'firebase/auth';
-import { auth, db, handleFirestoreError, OperationType, sanitizeFirestoreData } from './firebase';
+import { auth, db, handleFirestoreError, logFirestoreError, OperationType, sanitizeFirestoreData } from './firebase';
 import { UserSettings } from '../types';
 
 export function subscribeToSettings(
@@ -27,8 +27,8 @@ export function subscribeToSettings(
       }
     },
     (error) => {
+      logFirestoreError(error, OperationType.GET, path);
       if (onError) onError(error);
-      handleFirestoreError(error, OperationType.GET, path);
     }
   );
 
@@ -56,12 +56,14 @@ export async function exportAllUserData(userId: string) {
     const completionsSnap = await getDocs(collection(db, 'users', userId, 'completions'));
     const notesSnap = await getDocs(collection(db, 'users', userId, 'notes'));
     const tasksSnap = await getDocs(collection(db, 'users', userId, 'tasks'));
+    const ideasSnap = await getDocs(collection(db, 'users', userId, 'ideas'));
     const settingsSnap = await getDoc(doc(db, 'users', userId, 'settings', 'preferences'));
 
     const habits = habitsSnap.docs.map((d) => d.data());
     const completions = completionsSnap.docs.map((d) => d.data());
     const notes = notesSnap.docs.map((d) => d.data());
     const tasks = tasksSnap.docs.map((d) => d.data());
+    const ideas = ideasSnap.docs.map((d) => d.data());
     const settings = settingsSnap.exists() ? settingsSnap.data() : null;
 
     return {
@@ -72,6 +74,7 @@ export async function exportAllUserData(userId: string) {
       completions,
       notes,
       tasks,
+      ideas,
     };
   } catch (error) {
     handleFirestoreError(error, OperationType.GET, `users/${userId}`);
@@ -104,7 +107,13 @@ export async function deleteUserAccountAndData(userId: string): Promise<void> {
       await deleteDoc(d.ref);
     }
 
-    // 5. Delete user settings
+    // 5. Delete all user ideas
+    const ideasSnap = await getDocs(collection(db, 'users', userId, 'ideas'));
+    for (const d of ideasSnap.docs) {
+      await deleteDoc(d.ref);
+    }
+
+    // 6. Delete user settings
     await deleteDoc(doc(db, 'users', userId, 'settings', 'preferences'));
 
     // 6. Delete root user profile doc

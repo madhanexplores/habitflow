@@ -51,10 +51,7 @@ export interface FirestoreErrorInfo {
   };
 }
 
-/**
- * Standardized Firestore error handler adhering to security rules diagnosis protocols
- */
-export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
+export function logFirestoreError(error: unknown, operationType: OperationType, path: string | null): FirestoreErrorInfo {
   const currentUser = auth.currentUser;
   const errInfo: FirestoreErrorInfo = {
     error: error instanceof Error ? error.message : String(error),
@@ -73,6 +70,14 @@ export function handleFirestoreError(error: unknown, operationType: OperationTyp
     path,
   };
   console.error('[Firestore Error Details]:', JSON.stringify(errInfo, null, 2));
+  return errInfo;
+}
+
+/**
+ * Standardized Firestore error handler adhering to security rules diagnosis protocols
+ */
+export function handleFirestoreError(error: unknown, operationType: OperationType, path: string | null): never {
+  const errInfo = logFirestoreError(error, operationType, path);
   throw new Error(JSON.stringify(errInfo));
 }
 

@@ -75,7 +75,7 @@ export const DashboardPage: React.FC = () => {
         <div className="flex items-center gap-1.5 text-xs font-semibold">
           <button
             onClick={() => setDashboardFocus('all')}
-            className={`min-h-[36px] px-3.5 py-1.5 rounded-xl flex items-center gap-2 transition ${
+            className={`min-h-[36px] px-3.5 py-1.5 rounded-xl flex items-center gap-2 whitespace-nowrap shrink-0 transition ${
               dashboardFocus === 'all'
                 ? 'bg-gradient-to-r from-[#7C5CFC] to-[#6848F2] text-white shadow-md shadow-[#7C5CFC]/20'
                 : 'text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-secondary)]'
@@ -87,7 +87,7 @@ export const DashboardPage: React.FC = () => {
 
           <button
             onClick={() => setDashboardFocus('protocols')}
-            className={`min-h-[36px] px-3.5 py-1.5 rounded-xl flex items-center gap-2 transition ${
+            className={`min-h-[36px] px-3.5 py-1.5 rounded-xl flex items-center gap-2 whitespace-nowrap shrink-0 transition ${
               dashboardFocus === 'protocols'
                 ? 'bg-[#36C5F0] text-slate-950 font-bold shadow-md shadow-[#36C5F0]/20'
                 : 'text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-secondary)]'
@@ -99,7 +99,7 @@ export const DashboardPage: React.FC = () => {
 
           <button
             onClick={() => setDashboardFocus('ideas')}
-            className={`min-h-[36px] px-3.5 py-1.5 rounded-xl flex items-center gap-2 transition ${
+            className={`min-h-[36px] px-3.5 py-1.5 rounded-xl flex items-center gap-2 whitespace-nowrap shrink-0 transition ${
               dashboardFocus === 'ideas'
                 ? 'bg-[#FFB454] text-slate-950 font-bold shadow-md shadow-[#FFB454]/20'
                 : 'text-[var(--text-secondary)] hover:text-white hover:bg-[var(--bg-secondary)]'

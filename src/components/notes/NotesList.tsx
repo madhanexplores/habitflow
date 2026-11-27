@@ -64,7 +64,7 @@ export const NotesList: React.FC<NotesListProps> = ({
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center flex-wrap gap-2.5">
           <button
             onClick={onOpenDailyReview}
             className="min-h-[44px] px-3.5 py-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs font-semibold text-[#36C5F0] hover:border-[#36C5F0]/40 flex items-center gap-1.5 transition"

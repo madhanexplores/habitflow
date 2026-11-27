@@ -16,6 +16,7 @@ import {
 import { Task, TaskPriority } from '../../types';
 import { useTasks } from '../../context/TaskContext';
 import { formatDateKey } from '../../utils/date';
+import { ConfirmDialog } from '../common/ConfirmDialog';
 
 interface TaskCardProps {
   task: Task;
@@ -26,6 +27,7 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit }) => {
   const { toggleComplete, deleteTask, toggleSubtask } = useTasks();
   const [showSubtasks, setShowSubtasks] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
   const todayKey = formatDateKey(new Date());
 
@@ -88,7 +90,9 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit }) => {
 
   return (
     <div
-      className={`group relative rounded-2xl bg-[var(--bg-card)] border transition-all duration-200 p-4 ${
+      className={`group relative rounded-2xl bg-[var(--bg-card)] border transition-all duration-200 p-3.5 sm:p-4 ${
+        showMenu ? 'z-30' : 'z-0'
+      } ${
         task.completed
           ? 'border-slate-800/60 opacity-75 hover:opacity-100'
           : 'border-[var(--border-subtle)] hover:border-[#7C5CFC]/40 shadow-sm'
@@ -139,8 +143,12 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit }) => {
             {/* Actions Menu */}
             <div className="relative shrink-0">
               <button
-                onClick={() => setShowMenu(!showMenu)}
-                className="p-1 rounded-lg text-slate-500 hover:text-[var(--text-primary)] hover:bg-slate-800/40 transition opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowMenu((prev) => !prev);
+                }}
+                className="min-h-[36px] min-w-[36px] flex items-center justify-center p-1.5 rounded-lg text-slate-400 hover:text-[var(--text-primary)] hover:bg-slate-800/40 transition opacity-90 lg:opacity-0 lg:group-hover:opacity-100"
                 aria-label="Task options"
                 title="Task options"
               >
@@ -153,23 +161,25 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit }) => {
                     className="fixed inset-0 z-40"
                     onClick={() => setShowMenu(false)}
                   />
-                  <div className="absolute right-0 top-7 z-50 w-36 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] shadow-xl p-1 text-xs space-y-0.5">
+                  <div className="absolute right-0 top-9 z-50 w-40 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] shadow-xl p-1 text-xs space-y-0.5">
                     <button
+                      type="button"
                       onClick={() => {
                         setShowMenu(false);
                         onEdit(task);
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[var(--text-primary)] hover:bg-slate-800/50 transition text-left"
+                      className="w-full min-h-[36px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-[var(--text-primary)] hover:bg-slate-800/50 transition text-left"
                     >
                       <Edit2 className="w-3.5 h-3.5 text-[#36C5F0]" />
                       <span>Edit Task</span>
                     </button>
                     <button
+                      type="button"
                       onClick={() => {
                         setShowMenu(false);
-                        deleteTask(task.id);
+                        setShowDeleteConfirm(true);
                       }}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 transition text-left"
+                      className="w-full min-h-[36px] flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-rose-400 hover:bg-rose-500/10 transition text-left"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Delete</span>
@@ -283,6 +293,15 @@ export const TaskCard: React.FC<TaskCardProps> = ({ task, onEdit }) => {
           )}
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={showDeleteConfirm}
+        onClose={() => setShowDeleteConfirm(false)}
+        onConfirm={() => deleteTask(task.id)}
+        title="Delete Task"
+        message={`Are you sure you want to permanently delete "${task.title}"?`}
+        confirmLabel="Delete Task"
+      />
     </div>
   );
 };

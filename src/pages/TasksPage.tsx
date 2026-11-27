@@ -108,7 +108,7 @@ export const TasksPage: React.FC = () => {
         }
 
         // Default 'createdAt'
-        return b.createdAt.localeCompare(a.createdAt);
+        return (b.createdAt || '').localeCompare(a.createdAt || '');
       });
   }, [tasks, activeTab, selectedCategory, searchQuery, sortBy, todayKey]);
 
@@ -242,13 +242,13 @@ export const TasksPage: React.FC = () => {
       {/* Quick Add Bar */}
       <form
         onSubmit={handleQuickAdd}
-        className="flex items-center gap-2 p-2 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] focus-within:border-[#7C5CFC]/60 transition shadow-sm"
+        className="flex flex-wrap sm:flex-nowrap items-center gap-2 p-2 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] focus-within:border-[#7C5CFC]/60 transition shadow-sm"
       >
-        <div className="flex items-center gap-1 pl-2">
+        <div className="flex items-center gap-1 pl-1 sm:pl-2">
           <select
             value={quickPriority}
             onChange={(e) => setQuickPriority(e.target.value as TaskPriority)}
-            className="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700/60 text-xs font-mono font-medium text-[var(--text-primary)] focus:outline-none"
+            className="px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700/60 text-xs font-mono font-medium text-[var(--text-primary)] focus:outline-none"
             title="Set task priority"
           >
             <option value="urgent">🔴 Urgent</option>
@@ -263,13 +263,13 @@ export const TasksPage: React.FC = () => {
           value={quickTitle}
           onChange={(e) => setQuickTitle(e.target.value)}
           placeholder="Quick capture: type task and press Enter..."
-          className="flex-1 bg-transparent px-2 py-1.5 text-xs text-[var(--text-primary)] placeholder-slate-500 focus:outline-none"
+          className="flex-1 min-w-[140px] bg-transparent px-2 py-1.5 text-xs text-[var(--text-primary)] placeholder-slate-500 focus:outline-none"
         />
 
         <button
           type="submit"
           disabled={!quickTitle.trim() || isQuickAdding}
-          className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-[#7C5CFC] text-[var(--text-primary)] text-xs font-medium transition disabled:opacity-40"
+          className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-[#7C5CFC] text-[var(--text-primary)] text-xs font-medium transition disabled:opacity-40 shrink-0 ml-auto"
         >
           {isQuickAdding ? 'Adding...' : 'Add'}
         </button>
@@ -308,9 +308,9 @@ export const TasksPage: React.FC = () => {
         </div>
 
         {/* Search & Sort Controls */}
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {/* Search */}
-          <div className="relative flex-1 sm:w-48">
+          <div className="relative flex-1 min-w-[160px] sm:w-48">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
             <input
               type="text"

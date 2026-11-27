@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   X,
   Lightbulb,
@@ -83,12 +84,14 @@ export const IdeaFormModal: React.FC<IdeaFormModalProps> = ({
   const [showPreview, setShowPreview] = useState(false);
   const [draftNotice, setDraftNotice] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
     if (!isOpen) return;
     setShowPreview(false);
+    setFormError(null);
 
     if (ideaToEdit) {
       setTitle(ideaToEdit.title);
@@ -151,7 +154,7 @@ export const IdeaFormModal: React.FC<IdeaFormModalProps> = ({
     return () => clearTimeout(timeout);
   }, [isOpen, ideaToEdit, title, fullDescription, selectedIcon, category, priority, status]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === 'undefined') return null;
 
   const handleClearDraft = () => {
     localStorage.removeItem(DRAFT_KEY);
@@ -188,6 +191,7 @@ export const IdeaFormModal: React.FC<IdeaFormModalProps> = ({
     if (!title.trim() || submitting) return;
 
     setSubmitting(true);
+    setFormError(null);
     try {
       await onSave({
         title: title.trim(),
@@ -202,14 +206,15 @@ export const IdeaFormModal: React.FC<IdeaFormModalProps> = ({
         localStorage.removeItem(DRAFT_KEY);
       }
       onClose();
-    } catch (err) {
+    } catch (err: unknown) {
       console.error('Save idea error:', err);
+      setFormError(err instanceof Error ? err.message : 'Failed to save idea. Please try again.');
     } finally {
       setSubmitting(false);
     }
   };
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 bg-black/80 backdrop-blur-sm overflow-y-auto">
       <div className="relative w-full max-w-2xl h-full sm:h-auto sm:max-h-[90vh] sm:rounded-2xl bg-[#0F1424] border border-[var(--border-subtle)] shadow-2xl flex flex-col text-[#F5F7FF] overflow-hidden my-auto">
         {/* Modal Header */}
@@ -243,7 +248,12 @@ export const IdeaFormModal: React.FC<IdeaFormModalProps> = ({
         </div>
 
         {/* Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
+          {formError && (
+            <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
+              {formError}
+            </div>
+          )}
           {/* Title */}
           <div>
             <label className="block text-xs font-semibold text-slate-300 mb-1.5">
@@ -465,6 +475,7 @@ export const IdeaFormModal: React.FC<IdeaFormModalProps> = ({
           </div>
         </form>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
