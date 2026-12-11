@@ -129,57 +129,61 @@ export const IdeasWorkspace: React.FC<IdeasWorkspaceProps> = ({
       {/* Simple 4-Metric Summary Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <button
+          type="button"
           onClick={() => handleStatFilterClick('all')}
           className={`p-3.5 rounded-2xl border text-left transition ${
             selectedStatus === 'all' && viewMode === 'notebook'
               ? 'bg-[var(--bg-card)] border-[#7C5CFC]/60'
-              : 'bg-[var(--bg-card)] border-[var(--border-subtle)] hover:border-slate-700'
+              : 'bg-[var(--bg-card)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
           }`}
         >
           <span className="text-xs text-[var(--text-secondary)] block">Total</span>
-          <span className="text-2xl font-bold font-mono tabular-nums text-white mt-0.5 block">
+          <span className="text-2xl font-bold font-mono-num text-[var(--text-primary)] mt-0.5 block">
             {stats.total}
           </span>
         </button>
 
         <button
+          type="button"
           onClick={() => handleStatFilterClick('inbox')}
           className={`p-3.5 rounded-2xl border text-left transition ${
             selectedStatus === 'inbox' && viewMode === 'notebook'
               ? 'bg-[var(--bg-card)] border-sky-500/60'
-              : 'bg-[var(--bg-card)] border-[var(--border-subtle)] hover:border-slate-700'
+              : 'bg-[var(--bg-card)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
           }`}
         >
           <span className="text-xs text-[var(--text-secondary)] block">Inbox</span>
-          <span className="text-2xl font-bold font-mono tabular-nums text-sky-400 mt-0.5 block">
+          <span className="text-2xl font-bold font-mono-num text-[var(--accent-cyan-text)] mt-0.5 block">
             {stats.inbox}
           </span>
         </button>
 
         <button
+          type="button"
           onClick={() => handleStatFilterClick('in_progress')}
           className={`p-3.5 rounded-2xl border text-left transition ${
             selectedStatus === 'in_progress' && viewMode === 'notebook'
               ? 'bg-[var(--bg-card)] border-[#36C5F0]/60'
-              : 'bg-[var(--bg-card)] border-[var(--border-subtle)] hover:border-slate-700'
+              : 'bg-[var(--bg-card)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
           }`}
         >
           <span className="text-xs text-[var(--text-secondary)] block">In Progress</span>
-          <span className="text-2xl font-bold font-mono tabular-nums text-[#36C5F0] mt-0.5 block">
+          <span className="text-2xl font-bold font-mono-num text-[var(--accent-primary-text)] mt-0.5 block">
             {stats.inProgress}
           </span>
         </button>
 
         <button
+          type="button"
           onClick={() => handleStatFilterClick('completed')}
           className={`p-3.5 rounded-2xl border text-left transition ${
             selectedStatus === 'completed' && viewMode === 'notebook'
               ? 'bg-[var(--bg-card)] border-[#35D49A]/60'
-              : 'bg-[var(--bg-card)] border-[var(--border-subtle)] hover:border-slate-700'
+              : 'bg-[var(--bg-card)] border-[var(--border-subtle)] hover:border-[var(--border-strong)]'
           }`}
         >
           <span className="text-xs text-[var(--text-secondary)] block">Completed</span>
-          <span className="text-2xl font-bold font-mono tabular-nums text-[#35D49A] mt-0.5 block">
+          <span className="text-2xl font-bold font-mono-num text-[var(--accent-success-text)] mt-0.5 block">
             {stats.completed}
           </span>
         </button>
@@ -188,13 +192,14 @@ export const IdeasWorkspace: React.FC<IdeasWorkspaceProps> = ({
       {/* View Switcher & Simple Search/Filters */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         {/* View Tabs */}
-        <div className="flex items-center gap-1 p-1 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs font-semibold self-start max-w-full overflow-x-auto">
+        <div className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs font-semibold self-start">
           <button
+            type="button"
             onClick={() => setViewMode('notebook')}
             className={`min-h-[36px] px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap transition ${
               viewMode === 'notebook'
                 ? 'bg-[#7C5CFC] text-white'
-                : 'text-slate-400 hover:text-white'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             <Grid className="w-3.5 h-3.5" />
@@ -202,11 +207,12 @@ export const IdeasWorkspace: React.FC<IdeasWorkspaceProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => setViewMode('kanban')}
             className={`min-h-[36px] px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap transition ${
               viewMode === 'kanban'
                 ? 'bg-[#7C5CFC] text-white'
-                : 'text-slate-400 hover:text-white'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             <Kanban className="w-3.5 h-3.5" />
@@ -214,11 +220,12 @@ export const IdeasWorkspace: React.FC<IdeasWorkspaceProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => setViewMode('report')}
             className={`min-h-[36px] px-3.5 py-1.5 rounded-lg flex items-center gap-1.5 whitespace-nowrap transition ${
               viewMode === 'report'
                 ? 'bg-[#7C5CFC] text-white'
-                : 'text-slate-400 hover:text-white'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             <FileText className="w-3.5 h-3.5" />
@@ -228,20 +235,21 @@ export const IdeasWorkspace: React.FC<IdeasWorkspaceProps> = ({
 
         {/* Search & Filter */}
         {viewMode !== 'report' && (
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 lg:max-w-xl">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1 lg:max-w-xl min-w-0">
+            <div className="relative flex-1 min-w-0">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search ideas..."
-                className="w-full pl-9 pr-8 py-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#7C5CFC] transition"
+                className="w-full pl-9 pr-8 py-2 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#7C5CFC] transition"
               />
               {searchQuery && (
                 <button
+                  type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-white text-xs font-bold"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs font-bold"
                 >
                   ×
                 </button>
@@ -251,7 +259,7 @@ export const IdeasWorkspace: React.FC<IdeasWorkspaceProps> = ({
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="px-3 py-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-slate-300 focus:outline-none focus:border-[#7C5CFC]"
+              className="px-3 py-2 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] focus:outline-none focus:border-[#7C5CFC]"
             >
               <option value="all">All Categories</option>
               <option value="YouTube Videos">YouTube Videos</option>

@@ -83,6 +83,12 @@ export interface Note {
   updatedAt: string;
 }
 
+export interface NonNegotiablesState {
+  dateKey: string; // YYYY-MM-DD
+  habitIds: string[];
+  taskIds: string[];
+}
+
 export interface UserSettings {
   userId: string;
   displayName: string;
@@ -93,6 +99,7 @@ export interface UserSettings {
   soundEnabled: boolean;
   inAppReminders: boolean;
   pushNotifications: boolean;
+  nonNegotiables?: NonNegotiablesState;
   createdAt: string;
   updatedAt: string;
 }

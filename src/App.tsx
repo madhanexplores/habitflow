@@ -9,7 +9,7 @@ import { AuthProvider, useAuth } from './context/AuthContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { HabitProvider } from './context/HabitContext';
 import { AppLayout } from './components/layout/AppLayout';
-import { AuthModal } from './components/auth/AuthModal';
+import { LandingStation } from './components/auth/LandingStation';
 import { OnboardingModal } from './components/auth/OnboardingModal';
 
 import { DashboardPage } from './pages/DashboardPage';
@@ -28,7 +28,7 @@ const AppContent: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#080B12] flex flex-col items-center justify-center space-y-4">
+      <div className="min-h-screen bg-[var(--bg-main)] flex flex-col items-center justify-center space-y-4">
         <div className="relative w-16 h-16">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-[#7C5CFC] to-[#36C5F0] animate-pulse p-0.5 flex items-center justify-center">
             <div className="w-full h-full bg-[#080B12] rounded-[14px] flex items-center justify-center">
@@ -38,10 +38,10 @@ const AppContent: React.FC = () => {
           <div className="absolute inset-0 rounded-2xl border-2 border-[#36C5F0] animate-ping opacity-25" />
         </div>
         <div className="flex flex-col items-center space-y-1">
-          <p className="text-xs font-mono tracking-widest text-[#98A2B8] uppercase">
+          <p className="text-xs font-mono tracking-widest text-[var(--text-secondary)] uppercase">
             Initializing HabitFlow
           </p>
-          <div className="w-32 h-1 bg-slate-900 rounded-full overflow-hidden">
+          <div className="w-32 h-1 bg-[var(--bg-secondary)] rounded-full overflow-hidden">
             <div className="w-full h-full bg-gradient-to-r from-[#7C5CFC] to-[#36C5F0] animate-pulse" />
           </div>
         </div>
@@ -49,13 +49,9 @@ const AppContent: React.FC = () => {
     );
   }
 
-  // Not authenticated: render modal
+  // Not authenticated: render HabitFlow Station landing experience
   if (!currentUser) {
-    return (
-      <div className="min-h-screen bg-[#080B12] flex items-center justify-center p-4">
-        <AuthModal isOpen={true} />
-      </div>
-    );
+    return <LandingStation />;
   }
 
   // First time onboarding modal

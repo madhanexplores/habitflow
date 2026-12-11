@@ -83,35 +83,38 @@ export const HabitsPage: React.FC = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)]">
+      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 p-3 rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)]">
         {/* Status segmented buttons */}
         <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 bg-[var(--bg-secondary)] rounded-xl border border-[var(--border-subtle)] w-full sm:w-auto shrink-0">
           <button
+            type="button"
             onClick={() => setStatusTab('active')}
-            className={`min-h-[36px] px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition text-center truncate ${
+            className={`min-h-[36px] px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition text-center whitespace-nowrap ${
               statusTab === 'active'
                 ? 'bg-[#7C5CFC] text-white shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-white'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             Active ({habits.filter((h) => !h.isArchived && !h.isPaused).length})
           </button>
           <button
+            type="button"
             onClick={() => setStatusTab('paused')}
-            className={`min-h-[36px] px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition text-center truncate ${
+            className={`min-h-[36px] px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition text-center whitespace-nowrap ${
               statusTab === 'paused'
                 ? 'bg-[#7C5CFC] text-white shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-white'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             Paused ({habits.filter((h) => h.isPaused && !h.isArchived).length})
           </button>
           <button
+            type="button"
             onClick={() => setStatusTab('archived')}
-            className={`min-h-[36px] px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition text-center truncate ${
+            className={`min-h-[36px] px-2 sm:px-3.5 py-1.5 text-[11px] sm:text-xs font-medium rounded-lg transition text-center whitespace-nowrap ${
               statusTab === 'archived'
                 ? 'bg-[#7C5CFC] text-white shadow-sm'
-                : 'text-[var(--text-secondary)] hover:text-white'
+                : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
             Archived ({habits.filter((h) => h.isArchived).length})
@@ -126,20 +129,21 @@ export const HabitsPage: React.FC = () => {
             placeholder="Search habits..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder-slate-500 focus:outline-none focus:border-[#7C5CFC]"
+            className="w-full pl-9 pr-4 py-2 rounded-xl bg-[var(--bg-input)] border border-[var(--border-subtle)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#7C5CFC]"
           />
         </div>
 
         {/* Category Filter */}
-        <div className="flex items-center gap-1 overflow-x-auto pb-1 lg:pb-0">
+        <div className="flex items-center flex-wrap gap-1.5">
           {CATEGORIES.map((cat) => (
             <button
+              type="button"
               key={cat}
               onClick={() => setSelectedCategory(cat)}
-              className={`min-h-[36px] px-2.5 py-1 text-xs font-medium rounded-lg whitespace-nowrap transition ${
+              className={`min-h-[34px] px-2.5 py-1 text-xs font-medium rounded-lg whitespace-nowrap transition ${
                 selectedCategory === cat
-                  ? 'bg-[#36C5F0]/20 text-[#36C5F0] border border-[#36C5F0]/40'
-                  : 'text-[var(--text-secondary)] hover:text-white bg-[var(--bg-secondary)]'
+                  ? 'bg-[#36C5F0]/15 text-[var(--accent-cyan-text)] border border-[#36C5F0]/40'
+                  : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] bg-[var(--bg-secondary)]'
               }`}
             >
               {cat}

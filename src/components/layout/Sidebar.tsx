@@ -138,7 +138,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 {dailyProgress.completedCount}/{dailyProgress.totalScheduled} ({dailyProgress.percentage}%)
               </span>
             </div>
-            <div className="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+            <div className="w-full h-1.5 rounded-full bg-[var(--ring-track)] overflow-hidden">
               <div
                 className="h-full bg-gradient-to-r from-[#7C5CFC] via-[#36C5F0] to-[#35D49A] transition-all duration-500 rounded-full"
                 style={{ width: `${dailyProgress.percentage}%` }}
@@ -156,7 +156,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
         )}
 
-        <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-slate-900/30">
+        <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)]">
           <div className="flex items-center gap-2.5 overflow-hidden">
             <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#7C5CFC] to-[#36C5F0] flex items-center justify-center text-white text-xs font-bold shrink-0">
               {userProfile?.displayName?.charAt(0).toUpperCase() || 'C'}
@@ -176,7 +176,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {!collapsed && (
             <button
               onClick={() => logout()}
-              className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-rose-400 hover:bg-slate-800/40 transition shrink-0"
+              className="p-1 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-danger-text)] hover:bg-[var(--hover-surface)] transition shrink-0"
               title="Logout"
               aria-label="Logout"
             >

@@ -151,7 +151,7 @@ export const HabitFormModal: React.FC<HabitFormModalProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) {
-      setError('Please provide a habit name.');
+      setError('Please enter a habit name before saving.');
       return;
     }
 
@@ -195,13 +195,7 @@ export const HabitFormModal: React.FC<HabitFormModalProps> = ({
       subtitle="Select an icon, choose a name, and start tracking"
       maxWidth="lg"
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
-        {error && (
-          <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-400 text-xs">
-            {error}
-          </div>
-        )}
-
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {/* Live Preview Card */}
         <div className="p-3.5 rounded-2xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] flex items-center gap-3.5">
           <div
@@ -230,19 +224,35 @@ export const HabitFormModal: React.FC<HabitFormModalProps> = ({
 
         {/* Habit Name Input */}
         <div>
-          <label className="block text-xs font-semibold text-[var(--text-secondary)] mb-1">
+          <label
+            htmlFor="habit-title-input"
+            className="block text-xs font-semibold text-[var(--text-secondary)] mb-1"
+          >
             Habit Name *
           </label>
           <input
+            id="habit-title-input"
             type="text"
-            required
             maxLength={160}
             autoFocus
             value={title}
-            onChange={(e) => setTitle(e.target.value)}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (error && e.target.value.trim()) setError(null);
+            }}
+            aria-invalid={!!error}
             placeholder="e.g. Read 20 mins, Gym Workout, Coding, Hydrate, Meditate"
-            className="w-full px-3.5 py-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-sm font-medium text-[var(--text-primary)] placeholder-slate-500 focus:outline-none focus:border-[#7C5CFC]"
+            className={`w-full px-3.5 py-3 rounded-xl bg-[var(--bg-input)] border text-sm font-medium text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none ${
+              error
+                ? 'border-rose-500 focus:border-rose-500'
+                : 'border-[var(--border-subtle)] focus:border-[#7C5CFC]'
+            }`}
           />
+          {error && (
+            <p role="alert" className="mt-1.5 text-xs font-medium text-[var(--accent-danger-text)]">
+              {error}
+            </p>
+          )}
         </div>
 
         {/* Select Icon (Rich Grid) */}
@@ -262,7 +272,7 @@ export const HabitFormModal: React.FC<HabitFormModalProps> = ({
                   className={`min-h-[44px] rounded-xl flex flex-col items-center justify-center gap-1 p-1 transition ${
                     isSelected
                       ? 'bg-[#7C5CFC] text-white shadow-md shadow-[#7C5CFC]/30 scale-105'
-                      : 'text-[var(--text-secondary)] hover:text-white hover:bg-slate-800/50'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-surface)]'
                   }`}
                 >
                   <Icon className="w-5 h-5" />

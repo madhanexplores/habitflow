@@ -33,7 +33,7 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
           <button
             type="button"
             onClick={() => onSelectDate(subDays(selectedDate, 1))}
-            className="min-h-[36px] min-w-[36px] flex items-center justify-center p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-white hover:border-[#7C5CFC]/40 transition shrink-0"
+            className="min-h-[36px] min-w-[36px] flex items-center justify-center p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#7C5CFC]/40 transition shrink-0"
             aria-label="Previous day"
             title="Previous day"
           >
@@ -41,7 +41,7 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
           </button>
 
           <div className="flex items-center gap-2 px-1.5 sm:px-2 py-1 min-w-0">
-            <CalendarIcon className="w-4 h-4 text-[#36C5F0] shrink-0 hidden xs:block sm:block" />
+            <CalendarIcon className="w-4 h-4 text-[var(--accent-cyan-text)] shrink-0 hidden xs:block sm:block" />
             <div className="flex flex-col min-w-0">
               <span className="text-xs font-bold text-[var(--text-primary)] truncate">
                 {format(selectedDate, 'EEE, MMM d, yyyy')}
@@ -55,7 +55,7 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
           <button
             type="button"
             onClick={() => onSelectDate(addDays(selectedDate, 1))}
-            className="min-h-[36px] min-w-[36px] flex items-center justify-center p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-white hover:border-[#7C5CFC]/40 transition shrink-0"
+            className="min-h-[36px] min-w-[36px] flex items-center justify-center p-1.5 rounded-xl border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[#7C5CFC]/40 transition shrink-0"
             aria-label="Next day"
             title="Next day"
           >
@@ -67,7 +67,7 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
           <button
             type="button"
             onClick={() => onSelectDate(new Date())}
-            className="px-2.5 py-1.5 rounded-lg bg-[#7C5CFC]/20 text-[#36C5F0] border border-[#7C5CFC]/40 text-xs font-semibold hover:bg-[#7C5CFC]/30 transition shrink-0"
+            className="px-2.5 py-1.5 rounded-lg bg-[#7C5CFC]/15 text-[var(--accent-primary-text)] border border-[#7C5CFC]/35 text-xs font-semibold hover:bg-[#7C5CFC]/25 transition shrink-0"
           >
             Jump to Today
           </button>
@@ -87,7 +87,7 @@ export const DateNavigator: React.FC<DateNavigatorProps> = ({
               className={`min-h-[44px] sm:min-w-[44px] px-1 sm:px-2 py-1.5 rounded-xl flex flex-col items-center justify-center transition ${
                 selected
                   ? 'bg-gradient-to-b from-[#7C5CFC] to-[#6848F2] text-white shadow-md shadow-[#7C5CFC]/25'
-                  : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-white hover:bg-slate-800/40 border border-transparent'
+                  : 'bg-[var(--bg-secondary)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-surface)] border border-transparent'
               } ${today && !selected ? 'border-[#36C5F0]/50' : ''}`}
             >
               <span className="text-[9px] font-semibold uppercase tracking-wider">

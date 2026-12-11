@@ -67,10 +67,10 @@ export const WeeklyMiniChart: React.FC<WeeklyMiniChartProps> = ({
                 if (active && payload && payload.length) {
                   const d = payload[0].payload;
                   return (
-                    <div className="rounded-xl bg-[#141B2B] border border-slate-700 p-2 text-xs shadow-xl font-mono">
-                      <p className="font-semibold text-white">{d.dayName} ({d.dateKey})</p>
-                      <p className="text-[#35D49A]">Progress: {d.percentage}%</p>
-                      <p className="text-slate-400">Completed: {d.completed} / {d.total}</p>
+                    <div className="rounded-xl bg-[var(--bg-card)] border border-[var(--border-strong)] p-2 text-xs shadow-xl font-mono">
+                      <p className="font-semibold text-[var(--text-primary)]">{d.dayName} ({d.dateKey})</p>
+                      <p className="text-[var(--accent-success-text)]">Progress: {d.percentage}%</p>
+                      <p className="text-[var(--text-secondary)]">Completed: {d.completed} / {d.total}</p>
                     </div>
                   );
                 }
@@ -88,7 +88,7 @@ export const WeeklyMiniChart: React.FC<WeeklyMiniChartProps> = ({
                       ? '#7C5CFC'
                       : entry.percentage > 0
                       ? '#36C5F0'
-                      : '#1e293b'
+                      : 'var(--ring-track)'
                   }
                 />
               ))}

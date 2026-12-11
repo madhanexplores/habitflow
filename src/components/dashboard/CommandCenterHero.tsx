@@ -3,21 +3,20 @@ import { Link } from 'react-router-dom';
 import {
   Flame,
   CheckCircle2,
-  TrendingUp,
   Sparkles,
   Plus,
   BookOpen,
   ListTodo,
   Clock,
-  AlertCircle,
   Check,
   ArrowRight,
   ChevronLeft,
   ChevronRight,
   Calendar,
   Zap,
-  Activity,
-  BarChart3,
+  Shield,
+  Pin,
+  X,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useHabits } from '../../context/HabitContext';
@@ -32,14 +31,21 @@ interface CommandCenterHeroProps {
   weeklyConsistencyRate: number;
 }
 
+function getGoalGradientColor(pct: number): string {
+  if (pct >= 100) return '#35D49A';
+  if (pct >= 70) return '#FFB454';
+  if (pct >= 35) return '#36C5F0';
+  return '#7C5CFC';
+}
+
 export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
   onOpenNewHabit,
   onOpenNewTask,
   onOpenDailyReview,
   weeklyConsistencyRate,
 }) => {
-  const { userProfile, userSettings } = useAuth();
-  const { habits, completions, dailyProgress, globalStreak } = useHabits();
+  const { userProfile, userSettings, toggleNonNegotiable } = useAuth();
+  const { habits, completions, dailyProgress, globalStreak, toggleCompletion } = useHabits();
   const { tasks, stats, toggleComplete, addTask } = useTasks();
 
   const [quickTaskTitle, setQuickTaskTitle] = useState('');
@@ -59,6 +65,36 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
 
   const displayName = userProfile?.displayName || userSettings?.displayName || 'Commander';
 
+  // Active Non-Negotiables pinned for today
+  const activeNonNegotiables = useMemo(() => {
+    const saved = userSettings?.nonNegotiables;
+    if (!saved || saved.dateKey !== todayKey) {
+      return { habitIds: [] as string[], taskIds: [] as string[] };
+    }
+    return {
+      habitIds: saved.habitIds || [],
+      taskIds: saved.taskIds || [],
+    };
+  }, [userSettings?.nonNegotiables, todayKey]);
+
+  const pinnedHabits = useMemo(
+    () =>
+      activeNonNegotiables.habitIds
+        .map((id) => habits.find((h) => h.id === id && !h.isArchived))
+        .filter((h): h is NonNullable<typeof h> => Boolean(h)),
+    [activeNonNegotiables.habitIds, habits]
+  );
+
+  const pinnedTasks = useMemo(
+    () =>
+      activeNonNegotiables.taskIds
+        .map((id) => tasks.find((t) => t.id === id))
+        .filter((t): t is NonNullable<typeof t> => Boolean(t)),
+    [activeNonNegotiables.taskIds, tasks]
+  );
+
+  const totalPinnedCount = pinnedHabits.length + pinnedTasks.length;
+
   // Filter due tasks: overdue, due today, or high/urgent pending
   const dueOrActionTasks = useMemo(() => {
     return tasks
@@ -72,6 +108,10 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
         );
       })
       .sort((a, b) => {
+        const aPinned = activeNonNegotiables.taskIds.includes(a.id) ? 1 : 0;
+        const bPinned = activeNonNegotiables.taskIds.includes(b.id) ? 1 : 0;
+        if (aPinned !== bPinned) return bPinned - aPinned;
+
         const aOverdue = a.dueDate && a.dueDate < todayKey ? 1 : 0;
         const bOverdue = b.dueDate && b.dueDate < todayKey ? 1 : 0;
         if (aOverdue !== bOverdue) return bOverdue - aOverdue;
@@ -83,27 +123,64 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
         const pWeight: Record<TaskPriority, number> = { urgent: 4, high: 3, medium: 2, low: 1 };
         return pWeight[b.priority] - pWeight[a.priority];
       });
-  }, [tasks, todayKey]);
+  }, [tasks, todayKey, activeNonNegotiables.taskIds]);
 
-  // Combined motivational intelligence message
-  const motivationalMessage = useMemo(() => {
-    const habitsDone = dailyProgress.percentage === 100 && dailyProgress.totalScheduled > 0;
-    const tasksDone = stats.dueToday === 0 && stats.overdue === 0 && stats.completed > 0;
+  const openHabitsRemaining = Math.max(0, dailyProgress.totalScheduled - dailyProgress.completedCount);
+  const openTasksRemaining = dueOrActionTasks.length;
+  const totalOpenLoops = openHabitsRemaining + openTasksRemaining;
 
-    if (habitsDone && tasksDone) {
-      return 'Dominant execution! All scheduled habits and due tasks completed for today.';
+  // Zeigarnik Open Loops Headline
+  const openLoopsHeadline = useMemo(() => {
+    if (dailyProgress.totalScheduled === 0 && stats.total === 0) {
+      return 'Add your first routine or task to open today’s execution loop.';
     }
-    if (habitsDone && dueOrActionTasks.length > 0) {
-      return `Habits fully completed! ${dueOrActionTasks.length} priority task${dueOrActionTasks.length === 1 ? '' : 's'} remaining for today.`;
+    if (totalOpenLoops === 0) {
+      return "Today's loop is closed — every scheduled routine and priority task is complete.";
     }
-    if (stats.overdue > 0) {
-      return `Attention required: You have ${stats.overdue} overdue task${stats.overdue === 1 ? '' : 's'} and ${stats.dueToday} task${stats.dueToday === 1 ? '' : 's'} due today.`;
+    const parts: string[] = [];
+    if (openHabitsRemaining > 0) {
+      parts.push(`${openHabitsRemaining} ${openHabitsRemaining === 1 ? 'routine' : 'routines'}`);
     }
-    if (dailyProgress.percentage >= 50) {
-      return `Steady velocity: ${dailyProgress.percentage}% habits done, ${stats.completionRate}% tasks completed. Keep pushing!`;
+    if (openTasksRemaining > 0) {
+      parts.push(`${openTasksRemaining} priority ${openTasksRemaining === 1 ? 'task' : 'tasks'}`);
     }
-    return `Initialize momentum. You have ${dailyProgress.totalScheduled - dailyProgress.completedCount} habits and ${stats.dueToday} task${stats.dueToday === 1 ? '' : 's'} due today.`;
-  }, [dailyProgress, stats, dueOrActionTasks]);
+    return `${parts.join(' & ')} left to close today's loop`;
+  }, [dailyProgress.totalScheduled, stats.total, totalOpenLoops, openHabitsRemaining, openTasksRemaining]);
+
+  // Loss-aversion Streak Protection Message
+  const streakProtectionCue = useMemo(() => {
+    if (globalStreak.currentStreak > 0) {
+      if (openHabitsRemaining > 0) {
+        return `Protect your ${globalStreak.currentStreak}-day streak — complete today's remaining protocols`;
+      }
+      return `${globalStreak.currentStreak}-day streak protected for today`;
+    }
+    if (totalOpenLoops > 0) {
+      return 'Build Day 1 today — close today’s remaining loops to start a streak';
+    }
+    return 'Day 1 complete — keep showing up tomorrow';
+  }, [globalStreak.currentStreak, openHabitsRemaining, totalOpenLoops]);
+
+  // Goal-Gradient proximity cues
+  const habitProximityCue = useMemo(() => {
+    if (dailyProgress.totalScheduled === 0) return 'Add a routine to begin';
+    if (dailyProgress.percentage === 100) return '100% done — loop closed';
+    if (openHabitsRemaining === 1) return '1 routine left to reach 100%';
+    if (dailyProgress.percentage < 50) {
+      return `Only ${dailyProgress.percentage}% done — 1 win builds momentum`;
+    }
+    return `${openHabitsRemaining} routines left to hit 100%`;
+  }, [dailyProgress.totalScheduled, dailyProgress.percentage, openHabitsRemaining]);
+
+  const taskProximityCue = useMemo(() => {
+    if (stats.total === 0) return 'No tasks logged yet';
+    if (stats.completionRate === 100) return '100% done — board cleared';
+    if (stats.pending === 1) return '1 task left to reach 100%';
+    if (stats.completionRate < 40) {
+      return `Only ${stats.completionRate}% done — complete 1 quick win`;
+    }
+    return `${stats.pending} left to reach 100%`;
+  }, [stats.total, stats.completionRate, stats.pending]);
 
   // 7-day velocity data for sparkline graph
   const last7DaysVelocity = useMemo(() => {
@@ -148,107 +225,266 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
   };
 
   const priorityStyles: Record<TaskPriority, { color: string; label: string }> = {
-    urgent: { color: 'text-rose-400 bg-rose-500/15 border-rose-500/40', label: 'URGENT' },
-    high: { color: 'text-amber-400 bg-amber-500/15 border-amber-500/40', label: 'HIGH' },
-    medium: { color: 'text-[#36C5F0] bg-[#36C5F0]/15 border-[#36C5F0]/40', label: 'MED' },
-    low: { color: 'text-slate-400 bg-slate-800/40 border-slate-700/40', label: 'LOW' },
+    urgent: { color: 'text-[var(--accent-danger-text)] bg-rose-500/15 border-rose-500/35', label: 'URGENT' },
+    high: { color: 'text-[var(--accent-warning-text)] bg-amber-500/15 border-amber-500/35', label: 'HIGH' },
+    medium: { color: 'text-[var(--accent-cyan-text)] bg-[#36C5F0]/15 border-[#36C5F0]/35', label: 'MED' },
+    low: { color: 'text-[var(--text-secondary)] bg-[var(--bg-surface-muted)] border-[var(--border-subtle)]', label: 'LOW' },
   };
 
-  // Circular gauge SVG parameters for Habit Progress
+  // Goal-Gradient ring stroke parameters
   const habitRadius = 18;
   const habitCircumference = 2 * Math.PI * habitRadius;
   const habitOffset = habitCircumference - (dailyProgress.percentage / 100) * habitCircumference;
+  const habitRingColor = getGoalGradientColor(dailyProgress.percentage);
 
-  // Circular gauge SVG parameters for Tasks Progress
   const taskRadius = 18;
   const taskCircumference = 2 * Math.PI * taskRadius;
   const taskOffset = taskCircumference - (stats.completionRate / 100) * taskCircumference;
+  const taskRingColor = getGoalGradientColor(stats.completionRate);
 
   return (
-    <div className="relative rounded-3xl bg-gradient-to-br from-[#101522] via-[#141B2B] to-[#080B12] border border-[var(--border-subtle)] p-4 sm:p-7 overflow-hidden shadow-2xl space-y-5 sm:space-y-6">
-      {/* Futuristic ambient lighting accents */}
-      <div className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full bg-[#7C5CFC]/15 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-0 left-1/3 -ml-20 -mb-20 w-80 h-80 rounded-full bg-[#36C5F0]/10 blur-3xl pointer-events-none" />
+    <div
+      className="relative rounded-3xl border border-[var(--border-subtle)] p-4 sm:p-6 lg:p-7 overflow-hidden space-y-5"
+      style={{
+        background: 'var(--hero-bg)',
+        boxShadow: 'var(--shadow-hero)',
+      }}
+    >
+      {/* Theme-aware ambient lighting accents */}
+      <div
+        className="absolute top-0 right-0 -mr-20 -mt-20 w-80 h-80 rounded-full blur-3xl pointer-events-none"
+        style={{ backgroundColor: 'var(--hero-glow-1)' }}
+      />
+      <div
+        className="absolute bottom-0 left-1/3 -ml-20 -mb-20 w-80 h-80 rounded-full blur-3xl pointer-events-none"
+        style={{ backgroundColor: 'var(--hero-glow-2)' }}
+      />
 
-      {/* TOP ROW: COMMAND BRIEFING & QUICK ACTIONS */}
-      <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="space-y-1.5 max-w-2xl">
-          <div className="flex items-center gap-2 text-[11px] font-mono tracking-wider text-[#36C5F0]">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>COMMAND STATION // EXECUTIVE TELEMETRY</span>
+      {/* 1. TOP EXECUTIVE SUMMARY: GREETING + QUICK ACTIONS + ZEIGARNIK OPEN LOOPS & STREAK PROTECTION */}
+      <div className="relative z-10 space-y-4">
+        <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <div className="flex items-center gap-2 text-[11px] font-mono tracking-wider text-[var(--accent-cyan-text)] uppercase">
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span>Command Station · Daily Closure</span>
+            </div>
+
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-[var(--text-primary)] leading-tight">
+              {greeting},{' '}
+              <span className="text-[var(--accent-primary-text)] whitespace-nowrap">
+                {displayName}
+              </span>
+            </h1>
           </div>
 
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
-            {greeting}, <span className="bg-gradient-to-r from-white via-slate-100 to-[#36C5F0] bg-clip-text text-transparent">{displayName}</span>
-          </h1>
-
-          <p className="text-xs sm:text-sm text-[var(--text-secondary)] line-clamp-2">
-            {motivationalMessage}
-          </p>
-        </div>
-
-        {/* Quick Action Pill Controls */}
-        <div className="flex items-center flex-wrap gap-2 shrink-0">
-          <button
-            onClick={onOpenNewHabit}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFC] to-[#6848F2] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-[#7C5CFC]/25 hover:brightness-110 active:scale-95 transition"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>Add Routine</span>
-          </button>
-
-          {onOpenNewTask && (
+          {/* Quick Action Controls */}
+          <div className="flex items-center flex-wrap gap-2 shrink-0">
             <button
-              onClick={onOpenNewTask}
-              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#36C5F0] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-[#36C5F0]/25 hover:brightness-110 active:scale-95 transition"
+              type="button"
+              onClick={onOpenNewHabit}
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#7C5CFC] to-[#6848F2] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-[#7C5CFC]/25 hover:brightness-110 active:scale-95 transition whitespace-nowrap"
             >
               <Plus className="w-3.5 h-3.5" />
-              <span>Add Task</span>
+              <span>Add Routine</span>
             </button>
-          )}
 
-          <button
-            onClick={onOpenDailyReview}
-            className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-xs font-medium flex items-center gap-1.5 hover:border-[#36C5F0]/40 transition"
+            {onOpenNewTask && (
+              <button
+                type="button"
+                onClick={onOpenNewTask}
+                className="min-h-[38px] px-3 py-1.5 rounded-xl bg-gradient-to-r from-[#0284C7] to-[#36C5F0] text-white text-xs font-semibold flex items-center gap-1.5 shadow-md shadow-[#36C5F0]/20 hover:brightness-110 active:scale-95 transition whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5" />
+                <span>Add Task</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={onOpenDailyReview}
+              className="min-h-[38px] px-3 py-1.5 rounded-xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-[var(--text-primary)] text-xs font-medium flex items-center gap-1.5 hover:border-[#36C5F0]/45 transition whitespace-nowrap"
+            >
+              <BookOpen className="w-3.5 h-3.5 text-[var(--accent-cyan-text)]" />
+              <span>Review</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Zeigarnik Open Loops Banner + Loss-Aversion Streak Protection */}
+        <div
+          className={`rounded-2xl p-3.5 sm:p-4 border flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${
+            totalOpenLoops === 0 && (dailyProgress.totalScheduled > 0 || stats.total > 0)
+              ? 'bg-[#35D49A]/10 border-[#35D49A]/35'
+              : 'bg-[var(--bg-surface)] border-[#7C5CFC]/35'
+          }`}
+        >
+          <div className="flex items-start sm:items-center gap-3 min-w-0">
+            <div
+              className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                totalOpenLoops === 0
+                  ? 'bg-[#35D49A]/20 text-[var(--accent-success-text)]'
+                  : 'bg-[#7C5CFC]/15 text-[var(--accent-primary-text)]'
+              }`}
+            >
+              {totalOpenLoops === 0 ? (
+                <CheckCircle2 className="w-5 h-5" />
+              ) : (
+                <Zap className="w-5 h-5" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-[var(--text-secondary)] block">
+                {totalOpenLoops === 0 ? 'Daily Loop Closed' : 'Open Loops Remaining'}
+              </span>
+              <p className="text-xs sm:text-sm font-bold text-[var(--text-primary)] leading-snug">
+                {openLoopsHeadline}
+              </p>
+            </div>
+          </div>
+
+          <div
+            className={`px-3 py-2 rounded-xl border text-xs font-semibold flex items-center gap-2 shrink-0 ${
+              openHabitsRemaining > 0 && globalStreak.currentStreak > 0
+                ? 'bg-amber-500/10 border-amber-500/35 text-[var(--accent-warning-text)]'
+                : 'bg-[var(--bg-surface-muted)] border-[var(--border-subtle)] text-[var(--accent-success-text)]'
+            }`}
           >
-            <BookOpen className="w-3.5 h-3.5 text-[#36C5F0]" />
-            <span>Review</span>
-          </button>
+            <Shield className="w-4 h-4 shrink-0" />
+            <span>{streakProtectionCue}</span>
+          </div>
+        </div>
+
+        {/* Today's Non-Negotiables Commitment Strip (1-3 pinned personal commitments) */}
+        <div className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] p-3 sm:px-4 flex flex-col md:flex-row md:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2 shrink-0">
+            <Pin className="w-3.5 h-3.5 text-[var(--accent-primary-text)] shrink-0" />
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-primary)] whitespace-nowrap">
+              Today&apos;s Non-Negotiables
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-[#7C5CFC]/15 text-[var(--accent-primary-text)] text-[10px] font-mono font-bold whitespace-nowrap">
+              {totalPinnedCount}/3 pinned
+            </span>
+          </div>
+
+          {totalPinnedCount === 0 ? (
+            <p className="text-[11px] text-[var(--text-secondary)]">
+              Pin 1–3 key routines or tasks below to lock in today&apos;s non-negotiable commitments.
+            </p>
+          ) : (
+            <div className="flex items-center flex-wrap gap-2 min-w-0">
+              {pinnedHabits.map((habit) => {
+                const isDone = completions.some(
+                  (c) => c.habitId === habit.id && c.dateKey === todayKey && c.status === 'completed'
+                );
+                return (
+                  <div
+                    key={habit.id}
+                    className={`inline-flex items-center gap-1.5 pl-2 pr-1.5 py-1 rounded-xl border text-xs transition max-w-full ${
+                      isDone
+                        ? 'bg-[#35D49A]/12 border-[#35D49A]/35 text-[var(--accent-success-text)]'
+                        : 'bg-[var(--bg-surface-muted)] border-[#7C5CFC]/35 text-[var(--text-primary)]'
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      onClick={() => toggleCompletion(habit, todayKey)}
+                      className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition ${
+                        isDone
+                          ? 'bg-[#35D49A] border-[#35D49A] text-[#080B12]'
+                          : 'border-[var(--border-strong)] hover:border-[#35D49A]'
+                      }`}
+                      title={isDone ? 'Completed' : 'Mark complete'}
+                    >
+                      {isDone && <Check className="w-3 h-3 stroke-[3]" />}
+                    </button>
+                    <span className={`font-medium truncate max-w-[160px] ${isDone ? 'line-through opacity-75' : ''}`}>
+                      {habit.title}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => toggleNonNegotiable('habit', habit.id, todayKey)}
+                      className="p-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
+                      title="Unpin Non-Negotiable"
+                      aria-label={`Unpin ${habit.title}`}
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  </div>
+                );
+              })}
+
+              {pinnedTasks.map((task) => (
+                <div
+                  key={task.id}
+                  className={`inline-flex items-center gap-1.5 pl-2 pr-1.5 py-1 rounded-xl border text-xs transition max-w-full ${
+                    task.completed
+                      ? 'bg-[#35D49A]/12 border-[#35D49A]/35 text-[var(--accent-success-text)]'
+                      : 'bg-[var(--bg-surface-muted)] border-[#7C5CFC]/35 text-[var(--text-primary)]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => toggleComplete(task.id)}
+                    className={`w-4 h-4 rounded flex items-center justify-center border shrink-0 transition ${
+                      task.completed
+                        ? 'bg-[#35D49A] border-[#35D49A] text-[#080B12]'
+                        : 'border-[var(--border-strong)] hover:border-[#35D49A]'
+                    }`}
+                    title={task.completed ? 'Completed' : 'Mark complete'}
+                  >
+                    {task.completed && <Check className="w-3 h-3 stroke-[3]" />}
+                  </button>
+                  <span className={`font-medium truncate max-w-[160px] ${task.completed ? 'line-through opacity-75' : ''}`}>
+                    {task.title}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => toggleNonNegotiable('task', task.id, todayKey)}
+                    className="p-0.5 rounded text-[var(--text-muted)] hover:text-[var(--text-primary)] shrink-0"
+                    title="Unpin Non-Negotiable"
+                    aria-label={`Unpin ${task.title}`}
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
-      {/* TELEMETRY DECK: COMPACT GRAPH & GAUGE HUD (4 HIGH-DENSITY CARDS) */}
-      <div className="relative z-10 grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3">
-        {/* CARD 1: HABITS PROGRESS WITH RADIAL CIRCULAR GAUGE */}
-        <div className="p-3 sm:p-3.5 rounded-2xl bg-[#0B0F1A]/85 backdrop-blur-md border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#7C5CFC]/40 transition group min-w-0">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1 truncate">
-              <CheckCircle2 className="w-3.5 h-3.5 text-[#35D49A] shrink-0" />
-              <span className="truncate">Habits Engine</span>
+      {/* 2. TELEMETRY DECK: GOAL-GRADIENT KPI CARDS (NO CLIPPING AT 375px / 960px / 1280px+) */}
+      <div className="relative z-10 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+        {/* CARD 1: HABITS ENGINE (GOAL-GRADIENT RING) */}
+        <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#7C5CFC]/40 transition min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+              <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent-success-text)] shrink-0" />
+              <span>Habits Engine</span>
             </span>
-            <span className="text-[10px] font-mono font-bold text-[#35D49A] shrink-0">
+            <span className="text-[11px] font-mono-num font-bold text-[var(--accent-success-text)] whitespace-nowrap shrink-0">
               {dailyProgress.completedCount}/{dailyProgress.totalScheduled}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-2 my-2">
+          <div className="flex items-center justify-between gap-2.5 my-2.5">
             <div className="min-w-0">
-              <div className="text-xl sm:text-3xl font-black font-mono-num text-white">
+              <div className="text-2xl sm:text-3xl font-black font-mono-num text-[var(--text-primary)]">
                 {dailyProgress.percentage}%
               </div>
-              <span className="text-[10px] text-[var(--text-secondary)] block truncate">
-                {dailyProgress.totalScheduled - dailyProgress.completedCount} routines left
+              <span className="text-[11px] font-medium text-[var(--text-secondary)] block leading-snug">
+                {habitProximityCue}
               </span>
             </div>
 
-            {/* Circular Donut Gauge */}
+            {/* Dynamic Goal-Gradient Donut Gauge */}
             <div className="relative w-12 h-12 shrink-0 flex items-center justify-center">
               <svg className="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
                 <circle
                   cx="22"
                   cy="22"
                   r={habitRadius}
-                  className="stroke-slate-800"
+                  stroke="var(--ring-track)"
                   strokeWidth="4"
                   fill="none"
                 />
@@ -256,7 +492,8 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
                   cx="22"
                   cy="22"
                   r={habitRadius}
-                  className="stroke-[#35D49A] transition-all duration-700 ease-out"
+                  stroke={habitRingColor}
+                  className="transition-all duration-700 ease-out"
                   strokeWidth="4"
                   strokeDasharray={habitCircumference}
                   strokeDashoffset={habitOffset}
@@ -264,51 +501,52 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
                   fill="none"
                 />
               </svg>
-              <div className="absolute inset-0 flex items-center justify-center text-[10px] font-mono font-bold text-white">
+              <div className="absolute inset-0 flex items-center justify-center text-[10px] font-mono-num font-bold text-[var(--text-primary)]">
                 {dailyProgress.percentage}%
               </div>
             </div>
           </div>
 
-          {/* Micro Progress Bar */}
-          <div className="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-[var(--ring-track)] overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#7C5CFC] to-[#35D49A] rounded-full transition-all duration-500"
-              style={{ width: `${dailyProgress.percentage}%` }}
+              className="h-full rounded-full transition-all duration-500"
+              style={{
+                width: `${dailyProgress.percentage}%`,
+                backgroundColor: habitRingColor,
+              }}
             />
           </div>
         </div>
 
-        {/* CARD 2: TASKS PROGRESS WITH DUAL DONUT & EXECUTION METRICS */}
-        <div className="p-3 sm:p-3.5 rounded-2xl bg-[#0B0F1A]/85 backdrop-blur-md border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#36C5F0]/40 transition group min-w-0">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1 truncate">
-              <ListTodo className="w-3.5 h-3.5 text-[#36C5F0] shrink-0" />
-              <span className="truncate">Tasks Velocity</span>
+        {/* CARD 2: TASKS VELOCITY (GOAL-GRADIENT RING) */}
+        <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#36C5F0]/40 transition min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+              <ListTodo className="w-3.5 h-3.5 text-[var(--accent-cyan-text)] shrink-0" />
+              <span>Tasks Velocity</span>
             </span>
-            <span className="text-[10px] font-mono font-bold text-[#36C5F0] shrink-0">
+            <span className="text-[11px] font-mono-num font-bold text-[var(--accent-cyan-text)] whitespace-nowrap shrink-0">
               {stats.completed}/{stats.total}
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-2 my-2">
+          <div className="flex items-center justify-between gap-2.5 my-2.5">
             <div className="min-w-0">
-              <div className="text-xl sm:text-3xl font-black font-mono-num text-white">
+              <div className="text-2xl sm:text-3xl font-black font-mono-num text-[var(--text-primary)]">
                 {stats.completionRate}%
               </div>
-              <span className="text-[10px] text-[var(--text-secondary)] block truncate">
-                {stats.pending} pending
+              <span className="text-[11px] font-medium text-[var(--text-secondary)] block leading-snug">
+                {taskProximityCue}
               </span>
             </div>
 
-            {/* Circular Donut Gauge for Tasks */}
             <div className="relative w-12 h-12 shrink-0 flex items-center justify-center">
               <svg className="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
                 <circle
                   cx="22"
                   cy="22"
                   r={taskRadius}
-                  className="stroke-slate-800"
+                  stroke="var(--ring-track)"
                   strokeWidth="4"
                   fill="none"
                 />
@@ -316,7 +554,8 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
                   cx="22"
                   cy="22"
                   r={taskRadius}
-                  className="stroke-[#36C5F0] transition-all duration-700 ease-out"
+                  stroke={taskRingColor}
+                  className="transition-all duration-700 ease-out"
                   strokeWidth="4"
                   strokeDasharray={taskCircumference}
                   strokeDashoffset={taskOffset}
@@ -324,114 +563,131 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
                   fill="none"
                 />
               </svg>
-              <div className="absolute inset-0 flex items-center justify-center text-[10px] font-mono font-bold text-white">
+              <div className="absolute inset-0 flex items-center justify-center text-[10px] font-mono-num font-bold text-[var(--text-primary)]">
                 {stats.completionRate}%
               </div>
             </div>
           </div>
 
-          {/* Micro Progress Bar */}
-          <div className="w-full h-1.5 rounded-full bg-slate-800/80 overflow-hidden">
+          <div className="w-full h-1.5 rounded-full bg-[var(--ring-track)] overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#0284C7] to-[#36C5F0] rounded-full transition-all duration-500"
-              style={{ width: `${stats.completionRate}%` }}
+              className="h-full rounded-full transition-all duration-500"
+              style={{
+                width: `${stats.completionRate}%`,
+                backgroundColor: taskRingColor,
+              }}
             />
           </div>
         </div>
 
-        {/* CARD 3: DUE TASKS RADAR WITH TACTICAL HORIZON GRAPH */}
-        <div className="p-3 sm:p-3.5 rounded-2xl bg-[#0B0F1A]/85 backdrop-blur-md border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#FFB454]/40 transition group min-w-0">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1 truncate">
-              <Clock className="w-3.5 h-3.5 text-[#FFB454] shrink-0" />
-              <span className="truncate">Due Radar</span>
+        {/* CARD 3: DUE RADAR */}
+        <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#FFB454]/40 transition min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+              <Clock className="w-3.5 h-3.5 text-[var(--accent-warning-text)] shrink-0" />
+              <span>Due Radar</span>
             </span>
             {stats.overdue > 0 && (
-              <span className="px-1.5 py-0.2 rounded bg-rose-500/20 text-rose-400 font-bold text-[9px] animate-pulse shrink-0">
+              <span className="px-1.5 py-0.5 rounded bg-rose-500/15 text-[var(--accent-danger-text)] border border-rose-500/30 font-bold text-[10px] whitespace-nowrap shrink-0">
                 {stats.overdue} LATE
               </span>
             )}
           </div>
 
-          <div className="flex items-center justify-between gap-2 my-2">
+          <div className="flex items-center justify-between gap-2.5 my-2.5">
             <div className="min-w-0">
-              <div className="flex items-baseline gap-1">
-                <span className={`text-xl sm:text-3xl font-black font-mono-num ${stats.overdue > 0 ? 'text-rose-400' : stats.dueToday > 0 ? 'text-[#FFB454]' : 'text-slate-300'}`}>
+              <div className="flex items-baseline gap-1.5">
+                <span
+                  className={`text-2xl sm:text-3xl font-black font-mono-num ${
+                    stats.overdue > 0
+                      ? 'text-[var(--accent-danger-text)]'
+                      : stats.dueToday > 0
+                      ? 'text-[var(--accent-warning-text)]'
+                      : 'text-[var(--text-primary)]'
+                  }`}
+                >
                   {stats.dueToday}
                 </span>
-                <span className="text-[10px] sm:text-[11px] text-[var(--text-secondary)] font-medium truncate">due</span>
+                <span className="text-xs text-[var(--text-secondary)] font-medium whitespace-nowrap">
+                  due today
+                </span>
               </div>
-              <span className="text-[10px] text-[var(--text-secondary)] block truncate">
-                {stats.urgentOrHigh} priority
+              <span className="text-[11px] text-[var(--text-secondary)] block">
+                {stats.urgentOrHigh} high priority
               </span>
             </div>
 
             {/* Tactical Horizon 3-Column Mini Bar Graph */}
-            <div className="flex items-end gap-1 sm:gap-1.5 h-9 px-1.5 sm:px-2 py-1 bg-slate-900/80 rounded-xl border border-slate-800/80 shrink-0">
-              {/* Overdue Bar */}
+            <div className="flex items-end gap-1.5 h-10 px-2 py-1 bg-[var(--bg-surface-muted)] rounded-xl border border-[var(--border-subtle)] shrink-0">
               <div className="flex flex-col items-center gap-0.5">
                 <div
                   className="w-2 rounded-t bg-rose-500 transition-all duration-500"
                   style={{ height: `${Math.min(24, Math.max(4, stats.overdue * 7))}px` }}
                   title={`${stats.overdue} Overdue`}
                 />
-                <span className="text-[8px] font-mono text-rose-400">O</span>
+                <span className="text-[8px] font-mono text-[var(--accent-danger-text)]">O</span>
               </div>
-              {/* Due Today Bar */}
               <div className="flex flex-col items-center gap-0.5">
                 <div
                   className="w-2 rounded-t bg-[#FFB454] transition-all duration-500"
                   style={{ height: `${Math.min(24, Math.max(4, stats.dueToday * 6))}px` }}
                   title={`${stats.dueToday} Due Today`}
                 />
-                <span className="text-[8px] font-mono text-[#FFB454]">T</span>
+                <span className="text-[8px] font-mono text-[var(--accent-warning-text)]">T</span>
               </div>
-              {/* Total Pending Bar */}
               <div className="flex flex-col items-center gap-0.5">
                 <div
                   className="w-2 rounded-t bg-[#36C5F0] transition-all duration-500"
                   style={{ height: `${Math.min(24, Math.max(4, stats.pending * 3))}px` }}
                   title={`${stats.pending} Pending`}
                 />
-                <span className="text-[8px] font-mono text-[#36C5F0]">P</span>
+                <span className="text-[8px] font-mono text-[var(--accent-cyan-text)]">P</span>
               </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-[10px] text-slate-400 pt-0.5 border-t border-slate-800/60 font-mono">
-            <span>Overdue: <strong className={stats.overdue > 0 ? 'text-rose-400' : 'text-slate-300'}>{stats.overdue}</strong></span>
-            <span>Today: <strong className="text-[#FFB454]">{stats.dueToday}</strong></span>
-            <span>Total: <strong className="text-white">{stats.total}</strong></span>
+          <div className="flex items-center justify-between text-[10px] text-[var(--text-secondary)] pt-1.5 border-t border-[var(--border-subtle)] font-mono-num">
+            <span>
+              Late: <strong className={stats.overdue > 0 ? 'text-[var(--accent-danger-text)]' : 'text-[var(--text-primary)]'}>{stats.overdue}</strong>
+            </span>
+            <span>
+              Today: <strong className="text-[var(--accent-warning-text)]">{stats.dueToday}</strong>
+            </span>
+            <span>
+              Total: <strong className="text-[var(--text-primary)]">{stats.total}</strong>
+            </span>
           </div>
         </div>
 
-        {/* CARD 4: MOMENTUM WITH 7-DAY CONSISTENCY SPARKLINE GRAPH */}
-        <div className="p-3 sm:p-3.5 rounded-2xl bg-[#0B0F1A]/85 backdrop-blur-md border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#7C5CFC]/40 transition group min-w-0">
-          <div className="flex items-center justify-between gap-1">
-            <span className="text-[10px] sm:text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1 truncate">
-              <Flame className="w-3.5 h-3.5 text-[#FFB454] shrink-0" />
-              <span className="truncate">Velocity</span>
+        {/* CARD 4: STREAK & VELOCITY */}
+        <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex flex-col justify-between hover:border-[#7C5CFC]/40 transition min-w-0">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-[11px] font-semibold text-[var(--text-secondary)] uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap">
+              <Flame className="w-3.5 h-3.5 text-[var(--accent-warning-text)] shrink-0" />
+              <span>Velocity</span>
             </span>
-            <span className="text-[10px] font-mono font-bold text-[#7C5CFC] shrink-0">
+            <span className="text-[11px] font-mono-num font-bold text-[var(--accent-primary-text)] whitespace-nowrap shrink-0">
               {weeklyConsistencyRate}% 7d
             </span>
           </div>
 
-          <div className="flex items-center justify-between gap-1.5 sm:gap-2 my-1.5">
+          <div className="flex items-center justify-between gap-2 my-2.5">
             <div className="min-w-0">
               <div className="flex items-baseline gap-1">
-                <span className="text-xl sm:text-3xl font-black font-mono-num text-[#FFB454]">
+                <span className="text-2xl sm:text-3xl font-black font-mono-num text-[var(--accent-warning-text)]">
                   {globalStreak.currentStreak}
                 </span>
-                <span className="text-[11px] sm:text-xs text-[var(--text-secondary)]">d</span>
+                <span className="text-xs text-[var(--text-secondary)]">d streak</span>
               </div>
-              <span className="text-[10px] text-[var(--text-secondary)] block truncate">
-                Best: {globalStreak.bestStreak}d
+              <span className="text-[11px] text-[var(--text-secondary)] block">
+                {openHabitsRemaining > 0 && globalStreak.currentStreak > 0
+                  ? 'Protect streak today'
+                  : `Best: ${globalStreak.bestStreak}d`}
               </span>
             </div>
 
             {/* 7-Day Sparkline Bar Chart */}
-            <div className="flex items-end gap-0.5 sm:gap-1 h-9 px-1.5 py-1 bg-slate-900/80 rounded-xl border border-slate-800/80 shrink-0">
+            <div className="flex items-end gap-1 h-10 px-2 py-1 bg-[var(--bg-surface-muted)] rounded-xl border border-[var(--border-subtle)] shrink-0">
               {last7DaysVelocity.map((day, idx) => (
                 <div key={idx} className="flex flex-col items-center gap-0.5">
                   <div
@@ -439,13 +695,17 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
                       day.isToday
                         ? 'bg-gradient-to-t from-[#7C5CFC] to-[#36C5F0]'
                         : day.rate > 0
-                        ? 'bg-[#35D49A]/80'
-                        : 'bg-slate-700/50'
+                        ? 'bg-[#35D49A]/85'
+                        : 'bg-[var(--ring-track)]'
                     }`}
                     style={{ height: `${Math.max(4, Math.round((day.rate / 100) * 24))}px` }}
                     title={`${day.dayLabel}: ${day.rate}%`}
                   />
-                  <span className={`text-[7px] font-mono ${day.isToday ? 'text-[#36C5F0] font-bold' : 'text-slate-500'}`}>
+                  <span
+                    className={`text-[7px] font-mono ${
+                      day.isToday ? 'text-[var(--accent-cyan-text)] font-bold' : 'text-[var(--text-muted)]'
+                    }`}
+                  >
                     {day.dayLabel}
                   </span>
                 </div>
@@ -453,67 +713,67 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-[10px] text-slate-400 pt-0.5 border-t border-slate-800/60 font-mono">
+          <div className="flex items-center justify-between text-[10px] text-[var(--text-secondary)] pt-1.5 border-t border-[var(--border-subtle)] font-mono-num">
             <span>Weekly Consistency</span>
-            <span className="text-white font-bold">{weeklyConsistencyRate}%</span>
+            <span className="text-[var(--text-primary)] font-bold">{weeklyConsistencyRate}%</span>
           </div>
         </div>
       </div>
 
-      {/* BOTTOM SECTION: HORIZONTAL SCROLLABLE DUE TASKS LINE (RESPONSIVE PHONE & DESKTOP) */}
-      <div className="relative z-10 pt-4 border-t border-[var(--border-subtle)]/80 space-y-3">
-        {/* Header row with Title, Summary count, Quick-Add input, Scroll arrows, and All Tasks link */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded-lg bg-[#36C5F0]/15 flex items-center justify-center text-[#36C5F0] shrink-0">
+      {/* 3. CONTAINED HORIZONTAL SCROLLABLE DUE TASKS LINE */}
+      <div className="relative z-10 pt-4 border-t border-[var(--border-subtle)] space-y-3 min-w-0">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="flex items-center gap-2 flex-wrap">
+            <div className="w-6 h-6 rounded-lg bg-[#36C5F0]/15 flex items-center justify-center text-[var(--accent-cyan-text)] shrink-0">
               <Zap className="w-3.5 h-3.5" />
             </div>
-            <div>
-              <h2 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-2">
-                <span>Due Tasks & Action Protocols</span>
-                <span className="px-2 py-0.5 rounded-full bg-[#7C5CFC]/20 text-[#36C5F0] text-[10px] font-mono normal-case">
-                  {dueOrActionTasks.length} active
-                </span>
-              </h2>
-            </div>
+            <h2 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider flex items-center gap-2 flex-wrap">
+              <span className="whitespace-nowrap">Due Tasks & Action Protocols</span>
+              <span className="px-2 py-0.5 rounded-full bg-[#7C5CFC]/15 text-[var(--accent-primary-text)] text-[10px] font-mono-num normal-case whitespace-nowrap shrink-0">
+                {dueOrActionTasks.length} active
+              </span>
+            </h2>
           </div>
 
           <div className="flex items-center gap-2 flex-wrap sm:flex-nowrap">
             {/* Quick-add task input */}
-            <form onSubmit={handleQuickAddTask} className="flex items-center gap-1.5 flex-1 sm:flex-initial">
+            <form onSubmit={handleQuickAddTask} className="flex items-center gap-1.5 flex-1 sm:flex-initial min-w-0">
               <input
                 type="text"
                 value={quickTaskTitle}
                 onChange={(e) => setQuickTaskTitle(e.target.value)}
                 placeholder="Quick-add task due today..."
-                className="px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/70 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-[#36C5F0] transition w-full sm:w-56"
+                className="px-2.5 py-1.5 rounded-xl bg-[var(--bg-input)] border border-[var(--border-strong)] text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[#36C5F0] transition w-full sm:w-52 md:w-56"
               />
               <button
                 type="submit"
                 disabled={!quickTaskTitle.trim() || isAddingTask}
-                className="p-1.5 rounded-xl bg-[#36C5F0]/20 text-[#36C5F0] hover:bg-[#36C5F0]/30 border border-[#36C5F0]/30 transition disabled:opacity-40 shrink-0"
+                className="p-1.5 rounded-xl bg-[#36C5F0]/15 text-[var(--accent-cyan-text)] hover:bg-[#36C5F0]/25 border border-[#36C5F0]/35 transition disabled:opacity-40 shrink-0"
                 title="Add task"
+                aria-label="Quick add task"
               >
                 <Plus className="w-3.5 h-3.5" />
               </button>
             </form>
 
-            {/* Scroll Navigation Arrows (Desktop / Tablet) */}
+            {/* Scroll Navigation Arrows */}
             {dueOrActionTasks.length > 2 && (
               <div className="hidden sm:flex items-center gap-1 shrink-0">
                 <button
                   type="button"
                   onClick={() => scrollTasks('left')}
-                  className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-400 hover:text-white transition"
+                  className="p-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--hover-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
                   title="Scroll left"
+                  aria-label="Scroll due tasks left"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                 </button>
                 <button
                   type="button"
                   onClick={() => scrollTasks('right')}
-                  className="p-1.5 rounded-lg bg-slate-900/80 hover:bg-slate-800 border border-slate-700/80 text-slate-400 hover:text-white transition"
+                  className="p-1.5 rounded-lg bg-[var(--bg-surface)] hover:bg-[var(--hover-surface)] border border-[var(--border-subtle)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition"
                   title="Scroll right"
+                  aria-label="Scroll due tasks right"
                 >
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
@@ -522,7 +782,7 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
 
             <Link
               to="/tasks"
-              className="text-[11px] text-[#36C5F0] hover:underline flex items-center gap-1 shrink-0 font-semibold px-1"
+              className="text-[11px] text-[var(--accent-cyan-text)] hover:underline flex items-center gap-1 shrink-0 font-semibold px-1 whitespace-nowrap"
             >
               <span>All Tasks</span>
               <ArrowRight className="w-3 h-3" />
@@ -530,27 +790,26 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
           </div>
         </div>
 
-        {/* SINGLE HORIZONTAL SCROLLABLE LINE FOR DUE TASKS */}
         {dueOrActionTasks.length === 0 ? (
-          <div className="p-3.5 rounded-2xl bg-slate-900/40 border border-slate-800/60 flex items-center justify-between text-xs text-[#98A2B8]">
-            <div className="flex items-center gap-2 text-emerald-400">
+          <div className="p-3.5 rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-subtle)] flex items-center justify-between gap-3 text-xs text-[var(--text-secondary)]">
+            <div className="flex items-center gap-2 text-[var(--accent-success-text)]">
               <Check className="w-4 h-4 shrink-0" />
-              <span className="font-semibold text-white">
+              <span className="font-semibold text-[var(--text-primary)]">
                 All due tasks and priority action items are cleared for today!
               </span>
             </div>
             {onOpenNewTask && (
               <button
+                type="button"
                 onClick={onOpenNewTask}
-                className="text-xs text-[#36C5F0] hover:underline font-semibold"
+                className="text-xs text-[var(--accent-cyan-text)] hover:underline font-semibold whitespace-nowrap shrink-0"
               >
                 + Create new task
               </button>
             )}
           </div>
         ) : (
-          <div className="relative">
-            {/* Horizontal Scroll Track */}
+          <div className="min-w-0 w-full overflow-hidden">
             <div
               ref={taskScrollRef}
               className="flex flex-nowrap items-stretch gap-3 overflow-x-auto pb-2 pt-1 scroll-smooth snap-x snap-mandatory overscroll-x-contain [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
@@ -558,63 +817,64 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
               {dueOrActionTasks.map((task) => {
                 const isOverdue = task.dueDate && task.dueDate < todayKey;
                 const isDueToday = task.dueDate === todayKey;
+                const isPinned = activeNonNegotiables.taskIds.includes(task.id);
 
                 return (
                   <div
                     key={task.id}
-                    className={`snap-start shrink-0 w-[240px] sm:w-[290px] p-3 rounded-2xl border transition-all duration-200 group flex items-start gap-2.5 ${
+                    className={`snap-start shrink-0 w-[250px] sm:w-[290px] p-3 rounded-2xl border transition-all duration-200 group flex items-start gap-2.5 ${
                       isOverdue
-                        ? 'bg-rose-950/25 border-rose-500/40 hover:border-rose-400 shadow-lg shadow-rose-950/20'
+                        ? 'bg-rose-500/10 border-rose-500/40 hover:border-rose-400'
+                        : isPinned
+                        ? 'bg-[var(--bg-surface)] border-[#7C5CFC]/50 shadow-sm'
                         : isDueToday
-                        ? 'bg-[#0E1424]/90 border-amber-500/30 hover:border-amber-400 shadow-lg shadow-black/20'
-                        : 'bg-[#0E1322]/90 border-slate-800/80 hover:border-[#7C5CFC]/50 shadow-lg shadow-black/20'
+                        ? 'bg-[var(--bg-surface)] border-amber-500/35 hover:border-amber-400'
+                        : 'bg-[var(--bg-surface)] border-[var(--border-strong)] hover:border-[#7C5CFC]/50'
                     }`}
                   >
-                    {/* 1-Click Complete Toggle Checkbox */}
                     <button
+                      type="button"
                       onClick={() => toggleComplete(task.id)}
-                      className="mt-0.5 w-5 h-5 rounded-lg border border-slate-700 bg-slate-900/90 hover:border-[#35D49A] hover:bg-[#35D49A]/20 text-transparent hover:text-[#35D49A] flex items-center justify-center transition shrink-0 active:scale-90"
+                      className="mt-0.5 w-5 h-5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-input)] hover:border-[#35D49A] hover:bg-[#35D49A]/20 text-transparent hover:text-[#35D49A] flex items-center justify-center transition shrink-0 active:scale-90"
                       title="Mark task complete"
+                      aria-label={`Complete ${task.title}`}
                     >
                       <Check className="w-3.5 h-3.5" />
                     </button>
 
                     <div className="min-w-0 flex-1 space-y-1">
-                      {/* Priority and Status Badges */}
                       <div className="flex items-center gap-1.5 flex-wrap">
+                        {isPinned && (
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#7C5CFC]/15 text-[var(--accent-primary-text)] border border-[#7C5CFC]/35 uppercase whitespace-nowrap">
+                            Non-Negotiable
+                          </span>
+                        )}
                         {isOverdue && (
-                          <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/40 uppercase animate-pulse">
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-rose-500/15 text-[var(--accent-danger-text)] border border-rose-500/35 uppercase whitespace-nowrap">
                             Overdue
                           </span>
                         )}
                         {isDueToday && !isOverdue && (
-                          <span className="px-1.5 py-0.2 rounded text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 uppercase">
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-500/15 text-[var(--accent-warning-text)] border border-amber-500/35 uppercase whitespace-nowrap">
                             Due Today
                           </span>
                         )}
                         <span
-                          className={`px-1.5 py-0.2 rounded text-[9px] font-bold uppercase border ${
+                          className={`px-1.5 py-0.5 rounded text-[9px] font-bold uppercase border whitespace-nowrap ${
                             priorityStyles[task.priority].color
                           }`}
                         >
                           {priorityStyles[task.priority].label}
                         </span>
-                        {task.category && (
-                          <span className="text-[10px] text-slate-400 truncate max-w-[80px]">
-                            {task.category}
-                          </span>
-                        )}
                       </div>
 
-                      {/* Task Title */}
-                      <p className="text-xs font-semibold text-[var(--text-primary)] truncate group-hover:text-white transition">
+                      <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
                         {task.title}
                       </p>
 
-                      {/* Due Time or Subtasks Progress */}
-                      <div className="flex items-center justify-between text-[10px] text-slate-400 pt-0.5">
+                      <div className="flex items-center justify-between text-[10px] text-[var(--text-secondary)] pt-0.5">
                         {task.dueTime ? (
-                          <div className="flex items-center gap-1 text-[#FFB454]">
+                          <div className="flex items-center gap-1 text-[var(--accent-warning-text)]">
                             <Clock className="w-3 h-3" />
                             <span>{task.dueTime}</span>
                           </div>
@@ -624,11 +884,11 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
                             <span>{task.dueDate}</span>
                           </div>
                         ) : (
-                          <span className="text-slate-500">No time set</span>
+                          <span>Pending Closure</span>
                         )}
 
                         {task.subtasks && task.subtasks.length > 0 && (
-                          <span className="font-mono text-[9px] text-[#36C5F0]">
+                          <span className="font-mono-num text-[9px] text-[var(--accent-cyan-text)]">
                             {task.subtasks.filter((s) => s.completed).length}/{task.subtasks.length} subtasks
                           </span>
                         )}
@@ -640,7 +900,7 @@ export const CommandCenterHero: React.FC<CommandCenterHeroProps> = ({
             </div>
 
             {/* Mobile swipe hint */}
-            <div className="flex items-center justify-between text-[10px] text-slate-500 pt-1 px-1 sm:hidden">
+            <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] pt-1 px-1 sm:hidden">
               <span>Swipe left/right to view due tasks →</span>
               <span>{dueOrActionTasks.length} items</span>
             </div>

@@ -42,6 +42,7 @@ export async function updateUserSettings(userId: string, updates: Partial<UserSe
     const docRef = doc(db, 'users', userId, 'settings', 'preferences');
     const cleanPayload = sanitizeFirestoreData({
       ...updates,
+      userId,
       updatedAt: now,
     });
     await setDoc(docRef, cleanPayload, { merge: true });

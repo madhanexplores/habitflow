@@ -4,28 +4,64 @@
   --bg-main: #080B12;
   --bg-secondary: #101522;
   --bg-card: #141B2B;
+  --bg-elevated: #182135;
+  --bg-surface: rgba(11, 15, 26, 0.88);
+  --bg-surface-muted: rgba(15, 23, 42, 0.56);
+  --bg-input: #0B0F19;
+  --hero-bg: linear-gradient(135deg, #101522 0%, #141B2B 52%, #080B12 100%);
+  --hero-glow-1: rgba(124, 92, 252, 0.16);
+  --hero-glow-2: rgba(54, 197, 240, 0.10);
+  --ring-track: #1E293B;
   --accent-primary: #7C5CFC;
   --accent-secondary: #36C5F0;
   --accent-success: #35D49A;
   --accent-warning: #FFB454;
+  --accent-primary-text: #A58FFF;
+  --accent-cyan-text: #36C5F0;
+  --accent-success-text: #35D49A;
+  --accent-warning-text: #FFB454;
+  --accent-danger-text: #FB7185;
   --text-primary: #F5F7FF;
   --text-secondary: #98A2B8;
-  --border-subtle: rgba(152, 162, 184, 0.14);
-  --glass-card: rgba(20, 27, 43, 0.85);
+  --text-muted: #6E7B94;
+  --border-subtle: rgba(152, 162, 184, 0.15);
+  --border-strong: rgba(148, 163, 184, 0.28);
+  --glass-card: rgba(20, 27, 43, 0.86);
+  --shadow-hero: 0 24px 56px -16px rgba(0, 0, 0, 0.55);
+  --hover-surface: rgba(148, 163, 184, 0.10);
+  color-scheme: dark;
 }
 
 .theme-light {
-  --bg-main: #F4F6FB;
-  --bg-secondary: #E8ECF5;
+  --bg-main: #F3F6FB;
+  --bg-secondary: #E8EEF7;
   --bg-card: #FFFFFF;
+  --bg-elevated: #F7F9FD;
+  --bg-surface: rgba(255, 255, 255, 0.96);
+  --bg-surface-muted: #EEF3FA;
+  --bg-input: #FFFFFF;
+  --hero-bg: linear-gradient(135deg, #FFFFFF 0%, #F4F7FE 55%, #EAF1FC 100%);
+  --hero-glow-1: rgba(104, 72, 242, 0.10);
+  --hero-glow-2: rgba(14, 157, 200, 0.08);
+  --ring-track: #DCE4F2;
   --accent-primary: #6848F2;
-  --accent-secondary: #0E9DC8;
-  --accent-success: #1CAE78;
-  --accent-warning: #E89528;
-  --text-primary: #0E1424;
-  --text-secondary: #55627A;
-  --border-subtle: rgba(85, 98, 122, 0.16);
-  --glass-card: rgba(255, 255, 255, 0.9);
+  --accent-secondary: #0284C7;
+  --accent-success: #16A34A;
+  --accent-warning: #D97706;
+  --accent-primary-text: #5B3CE8;
+  --accent-cyan-text: #0369A1;
+  --accent-success-text: #15803D;
+  --accent-warning-text: #B45309;
+  --accent-danger-text: #BE123C;
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  --text-muted: #64748B;
+  --border-subtle: rgba(15, 23, 42, 0.11);
+  --border-strong: rgba(15, 23, 42, 0.20);
+  --glass-card: rgba(255, 255, 255, 0.94);
+  --shadow-hero: 0 18px 44px -16px rgba(15, 23, 42, 0.12);
+  --hover-surface: rgba(15, 23, 42, 0.05);
+  color-scheme: light;
 }
 
 body {
@@ -56,12 +92,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(152, 162, 184, 0.2);
+  background: rgba(152, 162, 184, 0.25);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(152, 162, 184, 0.4);
+  background: rgba(152, 162, 184, 0.45);
 }
 
 /* Glass card utility */

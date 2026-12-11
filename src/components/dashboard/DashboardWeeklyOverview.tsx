@@ -67,20 +67,20 @@ export const DashboardWeeklyOverview: React.FC<DashboardWeeklyOverviewProps> = (
     <div className="rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] p-5 space-y-4 shadow-sm">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <TrendingUp className="w-4 h-4 text-[#7C5CFC]" />
-          <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+          <TrendingUp className="w-4 h-4 text-[var(--accent-primary-text)] shrink-0" />
+          <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">
             Weekly Execution Overview
           </h3>
         </div>
 
-        <div className="flex items-center gap-4 text-xs font-mono">
-          <span className="flex items-center gap-1.5 text-slate-300">
+        <div className="flex items-center gap-4 text-xs font-mono-num">
+          <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
             <span className="w-2.5 h-2.5 rounded-sm bg-[#35D49A]" />
-            <span>Habits: <strong className="text-white">{totalHabitsShippedThisWeek}</strong></span>
+            <span>Habits: <strong className="text-[var(--text-primary)]">{totalHabitsShippedThisWeek}</strong></span>
           </span>
-          <span className="flex items-center gap-1.5 text-slate-300">
+          <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
             <span className="w-2.5 h-2.5 rounded-sm bg-[#7C5CFC]" />
-            <span>Ideas: <strong className="text-white">{totalIdeasShippedThisWeek}</strong></span>
+            <span>Ideas: <strong className="text-[var(--text-primary)]">{totalIdeasShippedThisWeek}</strong></span>
           </span>
         </div>
       </div>
@@ -90,22 +90,23 @@ export const DashboardWeeklyOverview: React.FC<DashboardWeeklyOverviewProps> = (
           <BarChart data={chartData} margin={{ top: 10, right: 10, left: -25, bottom: 0 }}>
             <XAxis
               dataKey="day"
-              stroke="#64748B"
+              stroke="var(--text-muted)"
               fontSize={11}
               tickLine={false}
-              axisLine={{ stroke: '#334155' }}
+              axisLine={{ stroke: 'var(--border-strong)' }}
             />
             <YAxis
-              stroke="#64748B"
+              stroke="var(--text-muted)"
               fontSize={11}
               allowDecimals={false}
               tickLine={false}
-              axisLine={{ stroke: '#334155' }}
+              axisLine={{ stroke: 'var(--border-strong)' }}
             />
             <Tooltip
               contentStyle={{
-                backgroundColor: '#0F1424',
-                borderColor: '#7C5CFC',
+                backgroundColor: 'var(--bg-card)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-primary)',
                 borderRadius: '12px',
                 fontSize: '12px',
               }}
@@ -122,11 +123,11 @@ export const DashboardWeeklyOverview: React.FC<DashboardWeeklyOverviewProps> = (
         </ResponsiveContainer>
       </div>
 
-      <div className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 text-[11px] text-slate-400 flex items-center justify-between">
+      <div className="p-3 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-[11px] text-[var(--text-secondary)] flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <Zap className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+          <Zap className="w-3.5 h-3.5 text-[var(--accent-warning-text)] shrink-0" />
           <span>
-            Weekly Productivity Summary: <strong>{totalHabitsShippedThisWeek + totalIdeasShippedThisWeek}</strong> total achievements completed across your habits and ideas pipelines.
+            Weekly Productivity Summary: <strong className="text-[var(--text-primary)]">{totalHabitsShippedThisWeek + totalIdeasShippedThisWeek}</strong> total achievements completed across your habits and ideas pipelines.
           </span>
         </div>
       </div>

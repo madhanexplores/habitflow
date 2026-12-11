@@ -119,20 +119,20 @@ export const DashboardRecentActivity: React.FC<DashboardRecentActivityProps> = (
 
   return (
     <div className="rounded-2xl bg-[var(--bg-card)] border border-[var(--border-subtle)] p-5 space-y-4 shadow-sm">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Activity className="w-4 h-4 text-[#36C5F0]" />
-          <h3 className="text-xs font-bold text-white uppercase tracking-wider">
+          <Activity className="w-4 h-4 text-[var(--accent-cyan-text)] shrink-0" />
+          <h3 className="text-xs font-bold text-[var(--text-primary)] uppercase tracking-wider">
             Live Productivity Activity
           </h3>
         </div>
-        <span className="text-[10px] font-mono text-slate-500">
-          Real-time Firestore stream
+        <span className="text-[10px] font-mono text-[var(--text-muted)] whitespace-nowrap">
+          Real-time stream
         </span>
       </div>
 
       {events.length === 0 ? (
-        <div className="py-6 text-center text-slate-500 text-xs">
+        <div className="py-6 text-center text-[var(--text-secondary)] text-xs">
           No recent activity recorded yet. Complete habits or add ideas to see your feed.
         </div>
       ) : (
@@ -144,22 +144,22 @@ export const DashboardRecentActivity: React.FC<DashboardRecentActivityProps> = (
             return (
               <div
                 key={evt.id}
-                className="flex items-start gap-3 p-2.5 rounded-xl bg-[#0B0F1A]/70 border border-slate-800/80 hover:border-slate-700 transition"
+                className="flex items-start gap-3 p-2.5 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] hover:border-[var(--border-strong)] transition"
               >
-                <div className={`p-2 rounded-lg bg-slate-900 border border-slate-800 shrink-0 ${evt.color}`}>
+                <div className={`p-2 rounded-lg bg-[var(--bg-card)] border border-[var(--border-subtle)] shrink-0 ${evt.color}`}>
                   <IconComp className="w-4 h-4" />
                 </div>
 
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs font-semibold text-white truncate">
+                    <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
                       {evt.title}
                     </p>
-                    <span className="text-[10px] font-mono text-slate-500 shrink-0">
+                    <span className="text-[10px] font-mono-num text-[var(--text-muted)] shrink-0">
                       {timeAgo}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-400 truncate">
+                  <p className="text-[11px] text-[var(--text-secondary)] truncate">
                     {evt.subtitle}
                   </p>
                 </div>

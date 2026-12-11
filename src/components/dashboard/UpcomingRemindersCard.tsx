@@ -36,27 +36,27 @@ export const UpcomingRemindersCard: React.FC<UpcomingRemindersCardProps> = ({
       <div>
         <div className="flex items-center justify-between mb-1">
           <h3 className="text-sm font-semibold text-[var(--text-primary)] flex items-center gap-1.5">
-            <Bell className="w-4 h-4 text-[#36C5F0]" />
+            <Bell className="w-4 h-4 text-[var(--accent-cyan-text)]" />
             Upcoming Reminders
           </h3>
-          <span className="text-[11px] font-mono text-[var(--text-secondary)]">
+          <span className="text-[11px] font-mono text-[var(--text-secondary)] whitespace-nowrap">
             {reminderHabits.length} ACTIVE
           </span>
         </div>
         <p className="text-xs text-[var(--text-secondary)]">
-          Scheduled routines for today's cadence
+          Scheduled routines for today&apos;s cadence
         </p>
 
         <div className="space-y-2 mt-3">
           {reminderHabits.length === 0 ? (
             <div className="py-4 text-center">
-              <Clock className="w-6 h-6 text-slate-600 mx-auto mb-1.5" />
+              <Clock className="w-6 h-6 text-[var(--text-muted)] mx-auto mb-1.5" />
               <p className="text-xs text-[var(--text-secondary)]">
                 No reminders scheduled for today.
               </p>
               <Link
                 to="/habits"
-                className="inline-block mt-2 text-xs text-[#7C5CFC] hover:underline"
+                className="inline-block mt-2 text-xs text-[var(--accent-primary-text)] hover:underline"
               >
                 Configure habit reminders →
               </Link>
@@ -71,10 +71,10 @@ export const UpcomingRemindersCard: React.FC<UpcomingRemindersCardProps> = ({
               return (
                 <div
                   key={habit.id}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs"
+                  className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-xs"
                 >
                   <div className="flex items-center gap-2.5 truncate">
-                    <span className="font-mono text-[11px] font-semibold text-[#FFB454] px-1.5 py-0.5 rounded bg-slate-800/80">
+                    <span className="font-mono text-[11px] font-semibold text-[var(--accent-warning-text)] px-1.5 py-0.5 rounded bg-[var(--bg-card)] border border-[var(--border-subtle)]">
                       {habit.reminderTime}
                     </span>
                     <span className="font-medium text-[var(--text-primary)] truncate">
@@ -83,11 +83,12 @@ export const UpcomingRemindersCard: React.FC<UpcomingRemindersCardProps> = ({
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => onToggleCompletion(habit)}
-                    className={`min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition ${
+                    className={`min-h-[32px] px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center gap-1 transition shrink-0 ${
                       isDone
-                        ? 'bg-[#35D49A]/20 text-[#35D49A]'
-                        : 'bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-white border border-[var(--border-subtle)]'
+                        ? 'bg-[#35D49A]/20 text-[var(--accent-success-text)]'
+                        : 'bg-[var(--bg-card)] text-[var(--text-secondary)] hover:text-[var(--text-primary)] border border-[var(--border-subtle)]'
                     }`}
                   >
                     <Check className="w-3 h-3" />
@@ -103,7 +104,7 @@ export const UpcomingRemindersCard: React.FC<UpcomingRemindersCardProps> = ({
       <div className="pt-2 border-t border-[var(--border-subtle)] text-right">
         <Link
           to="/habits"
-          className="text-xs text-[var(--text-secondary)] hover:text-[#36C5F0] transition inline-flex items-center gap-1"
+          className="text-xs text-[var(--text-secondary)] hover:text-[var(--accent-cyan-text)] transition inline-flex items-center gap-1"
         >
           <span>Manage all routines</span>
           <ChevronRight className="w-3.5 h-3.5" />

@@ -36,7 +36,7 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
         </p>
 
         {reviewNote ? (
-          <div className="mt-3 p-3 rounded-xl bg-[var(--bg-secondary)] border border-[var(--border-subtle)] text-xs space-y-1.5">
+          <div className="mt-3 p-3 rounded-xl bg-[var(--bg-surface-muted)] border border-[var(--border-subtle)] text-xs space-y-1.5">
             <p className="font-semibold text-[var(--text-primary)] truncate">
               {reviewNote.title}
             </p>
@@ -45,8 +45,8 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
             </p>
           </div>
         ) : (
-          <div className="mt-3 p-3 rounded-xl bg-slate-900/30 border border-dashed border-slate-800 text-xs space-y-1.5">
-            <p className="text-slate-400">
+          <div className="mt-3 p-3 rounded-xl bg-[var(--bg-surface-muted)] border border-dashed border-[var(--border-strong)] text-xs space-y-1.5">
+            <p className="text-[var(--text-secondary)]">
               Reflect on wins, insights, and define your #1 priority for tomorrow.
             </p>
           </div>
@@ -54,10 +54,11 @@ export const DailyReviewCard: React.FC<DailyReviewCardProps> = ({
       </div>
 
       <button
+        type="button"
         onClick={onOpenReviewModal}
-        className="w-full min-h-[44px] mt-3 px-4 py-2 rounded-xl bg-[#7C5CFC]/20 hover:bg-[#7C5CFC]/30 border border-[#7C5CFC]/40 text-[#F5F7FF] text-xs font-semibold flex items-center justify-center gap-2 transition"
+        className="w-full min-h-[44px] mt-3 px-4 py-2 rounded-xl bg-[#7C5CFC]/15 hover:bg-[#7C5CFC]/25 border border-[#7C5CFC]/35 text-[var(--accent-primary-text)] text-xs font-semibold flex items-center justify-center gap-2 transition"
       >
-        <Sparkles className="w-3.5 h-3.5 text-[#36C5F0]" />
+        <Sparkles className="w-3.5 h-3.5 text-[var(--accent-cyan-text)]" />
         <span>{reviewNote ? 'Review / Edit Today’s Debrief' : 'Start Daily Review'}</span>
         <ChevronRight className="w-3.5 h-3.5" />
       </button>

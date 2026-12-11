@@ -137,7 +137,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenNewHabit }) => {
         <button
           type="button"
           onClick={toggleTheme}
-          className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-slate-800/40 transition"
+          className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-surface)] transition"
           aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
         >
@@ -147,7 +147,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenNewHabit }) => {
         {/* Settings Link */}
         <Link
           to="/settings"
-          className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-slate-800/40 transition"
+          className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-surface)] transition"
           title="Account and App Settings"
           aria-label="Account Settings"
         >
@@ -198,7 +198,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenNewHabit }) => {
                 <button
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-slate-800/40 transition"
+                  className="p-2 rounded-xl text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-surface)] transition"
                   aria-label="Close navigation menu"
                 >
                   <X className="w-5 h-5" />
@@ -235,8 +235,8 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenNewHabit }) => {
                       className={({ isActive }) =>
                         `min-h-[42px] flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors ${
                           isActive
-                            ? 'bg-[#7C5CFC]/15 text-[#36C5F0] border border-[#7C5CFC]/30'
-                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-slate-800/30'
+                            ? 'bg-[#7C5CFC]/15 text-[var(--accent-cyan-text)] border border-[#7C5CFC]/30'
+                            : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:bg-[var(--hover-surface)]'
                         }`
                       }
                     >
@@ -251,15 +251,15 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenNewHabit }) => {
               <div className="p-3 border-t border-[var(--border-subtle)] space-y-3 shrink-0">
                 <div className="p-3 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)] flex items-center justify-between text-xs">
                   <span className="flex items-center gap-1.5 text-[var(--text-secondary)]">
-                    <Flame className="w-4 h-4 text-[#FFB454]" />
+                    <Flame className="w-4 h-4 text-[var(--accent-warning-text)]" />
                     <span>{globalStreak.currentStreak}d Streak</span>
                   </span>
-                  <span className="font-mono font-bold text-[#35D49A]">
+                  <span className="font-mono font-bold text-[var(--accent-success-text)]">
                     Today {dailyProgress.percentage}%
                   </span>
                 </div>
 
-                <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-slate-900/30">
+                <div className="flex items-center justify-between gap-2 px-2 py-1.5 rounded-xl bg-[var(--bg-card)] border border-[var(--border-subtle)]">
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[var(--text-primary)] truncate">
                       {userProfile?.displayName || userSettings?.displayName || 'Commander'}
@@ -278,7 +278,7 @@ export const TopNavbar: React.FC<TopNavbarProps> = ({ onOpenNewHabit }) => {
                         logout();
                       }
                     }}
-                    className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-rose-400 hover:bg-slate-800/40 transition shrink-0"
+                    className="p-2 rounded-lg text-[var(--text-secondary)] hover:text-[var(--accent-danger-text)] hover:bg-[var(--hover-surface)] transition shrink-0"
                     title={isDemoMode ? 'Exit Demo' : 'Logout'}
                     aria-label={isDemoMode ? 'Exit Demo' : 'Logout'}
                   >

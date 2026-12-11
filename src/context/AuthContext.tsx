@@ -15,7 +15,10 @@ import {
   completeUserOnboarding as authCompleteOnboarding,
 } from '../services/auth';
 import { subscribeToSettings, updateUserSettings } from '../services/settings';
-import { UserProfile, UserSettings } from '../types';
+import { UserProfile, UserSettings, NonNegotiablesState } from '../types';
+import { formatDateKey } from '../utils/date';
+
+const DEMO_SETTINGS_STORAGE_KEY = 'habitflow_demo_settings_v1';
 
 interface AuthContextType {
   currentUser: FirebaseUser | null;
@@ -35,10 +38,43 @@ interface AuthContextType {
   logout: () => Promise<void>;
   completeOnboarding: (displayName: string, theme: 'dark' | 'light', goals: string[]) => Promise<void>;
   updateSettings: (updates: Partial<UserSettings>) => Promise<void>;
+  toggleNonNegotiable: (
+    type: 'habit' | 'task',
+    itemId: string,
+    dateKey?: string
+  ) => Promise<{ ok: boolean; reason?: 'limit_reached' }>;
   reloadProfile: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
+
+function loadDemoSettings(savedName: string): UserSettings {
+  try {
+    const raw = localStorage.getItem(DEMO_SETTINGS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as UserSettings;
+      return {
+        ...parsed,
+        displayName: savedName || parsed.displayName || 'Commander',
+      };
+    }
+  } catch {
+    // ignore storage read error
+  }
+  return {
+    userId: 'demo_commander',
+    displayName: savedName,
+    theme: 'dark',
+    weekStart: 'monday',
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
+    goals: ['Master focused deep work', 'Consistent daily momentum'],
+    soundEnabled: true,
+    inAppReminders: true,
+    pushNotifications: false,
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+  };
+}
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [currentUser, setCurrentUser] = useState<FirebaseUser | null>(null);
@@ -80,19 +116,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString(),
       });
-      setUserSettings({
-        userId: 'demo_commander',
-        displayName: savedName,
-        theme: 'dark',
-        weekStart: 'monday',
-        timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-        goals: ['Master focused deep work', 'Consistent daily momentum'],
-        soundEnabled: true,
-        inAppReminders: true,
-        pushNotifications: false,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      });
+      setUserSettings(loadDemoSettings(savedName));
       setLoading(false);
       return;
     }
@@ -121,6 +145,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     localStorage.setItem('habitflow_station_callsign', finalName);
     localStorage.setItem('habitflow_demo_active', 'true');
     const cleanEmailName = finalName.toLowerCase().replace(/[^a-z0-9]/g, '') || 'cadet';
+    const nextSettings = loadDemoSettings(finalName);
+    try {
+      localStorage.setItem(DEMO_SETTINGS_STORAGE_KEY, JSON.stringify(nextSettings));
+    } catch {
+      // ignore storage quota errors
+    }
     setIsDemoMode(true);
     setCurrentUser({
       uid: 'demo_commander',
@@ -135,19 +165,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     });
-    setUserSettings({
-      userId: 'demo_commander',
-      displayName: finalName,
-      theme: 'dark',
-      weekStart: 'monday',
-      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC',
-      goals: ['Master focused deep work', 'Consistent daily momentum'],
-      soundEnabled: true,
-      inAppReminders: true,
-      pushNotifications: false,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    });
+    setUserSettings(nextSettings);
   };
 
   const exitDemoMode = () => {
@@ -159,7 +177,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   useEffect(() => {
-    if (!currentUser) return;
+    if (!currentUser || isDemoMode || currentUser.uid === 'demo_commander') return;
 
     const unsubscribeSettings = subscribeToSettings(
       currentUser.uid,
@@ -172,7 +190,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     );
 
     return () => unsubscribeSettings();
-  }, [currentUser]);
+  }, [currentUser, isDemoMode]);
 
   const reloadProfile = async () => {
     if (!currentUser) return;
@@ -238,7 +256,17 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!currentUser) return;
     if (isDemoMode || currentUser.uid === 'demo_commander') {
       setUserProfile((prev) => (prev ? { ...prev, displayName, onboardingCompleted: true } : null));
-      setUserSettings((prev) => (prev ? { ...prev, displayName, theme, goals } : null));
+      setUserSettings((prev) => {
+        const updated = prev ? { ...prev, displayName, theme, goals } : null;
+        if (updated) {
+          try {
+            localStorage.setItem(DEMO_SETTINGS_STORAGE_KEY, JSON.stringify(updated));
+          } catch {
+            // ignore
+          }
+        }
+        return updated;
+      });
       return;
     }
     await authCompleteOnboarding(currentUser.uid, displayName, theme, goals);
@@ -248,10 +276,68 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateSettings = async (updates: Partial<UserSettings>) => {
     if (!currentUser) return;
     if (isDemoMode || currentUser.uid === 'demo_commander') {
-      setUserSettings((prev) => (prev ? { ...prev, ...updates } : null));
+      setUserSettings((prev) => {
+        const base = prev || loadDemoSettings(userProfile?.displayName || 'Commander');
+        const updated = { ...base, ...updates, updatedAt: new Date().toISOString() };
+        try {
+          localStorage.setItem(DEMO_SETTINGS_STORAGE_KEY, JSON.stringify(updated));
+        } catch {
+          // ignore
+        }
+        return updated;
+      });
       return;
     }
+    setUserSettings((prev) => (prev ? { ...prev, ...updates } : prev));
     await updateUserSettings(currentUser.uid, updates);
+  };
+
+  const toggleNonNegotiable = async (
+    type: 'habit' | 'task',
+    itemId: string,
+    dateKey: string = formatDateKey(new Date())
+  ): Promise<{ ok: boolean; reason?: 'limit_reached' }> => {
+    const existing = userSettings?.nonNegotiables;
+    const currentState: NonNegotiablesState =
+      existing && existing.dateKey === dateKey
+        ? {
+            dateKey,
+            habitIds: [...(existing.habitIds || [])],
+            taskIds: [...(existing.taskIds || [])],
+          }
+        : {
+            dateKey,
+            habitIds: [],
+            taskIds: [],
+          };
+
+    const isPinned =
+      type === 'habit'
+        ? currentState.habitIds.includes(itemId)
+        : currentState.taskIds.includes(itemId);
+
+    if (isPinned) {
+      const next: NonNegotiablesState = {
+        dateKey,
+        habitIds: type === 'habit' ? currentState.habitIds.filter((id) => id !== itemId) : currentState.habitIds,
+        taskIds: type === 'task' ? currentState.taskIds.filter((id) => id !== itemId) : currentState.taskIds,
+      };
+      await updateSettings({ nonNegotiables: next });
+      return { ok: true };
+    }
+
+    const totalPinned = currentState.habitIds.length + currentState.taskIds.length;
+    if (totalPinned >= 3) {
+      return { ok: false, reason: 'limit_reached' };
+    }
+
+    const next: NonNegotiablesState = {
+      dateKey,
+      habitIds: type === 'habit' ? [...currentState.habitIds, itemId] : currentState.habitIds,
+      taskIds: type === 'task' ? [...currentState.taskIds, itemId] : currentState.taskIds,
+    };
+    await updateSettings({ nonNegotiables: next });
+    return { ok: true };
   };
 
   return (
@@ -274,6 +360,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         logout,
         completeOnboarding,
         updateSettings,
+        toggleNonNegotiable,
         reloadProfile,
       }}
     >
